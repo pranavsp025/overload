@@ -170,3 +170,25 @@ dialog::backdrop { background: rgb(0 0 0 / .5); }
 .viewfinder i { position: absolute; inset: 30% 10%; border: 2px solid #fff; border-radius: 10px; box-shadow: 0 0 0 999px rgb(0 0 0 / .35); }
 .barcode .btn svg { width: 16px; height: 16px; }
 .eat .icon { align-self: stretch; height: auto; min-height: 44px; width: 48px; border: 1px solid var(--line); background: var(--card); color: var(--fg); } .eat .icon[aria-expanded=true] { border-color: var(--mark); color: var(--mark); }
+.tabs .rank-icon { width: 30px; height: 30px; transition: transform .16s; } .tabs [data-over] .rank-icon { transform: translateY(-5px) scale(1.2); }
+.dot { display: inline-block; width: 8px; height: 8px; margin-left: 2px; border-radius: 8px; background: #f59e0b; }
+.back { gap: 2px; } .back .icon { margin-left: -10px; color: var(--fg); }
+.pts { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.block { display: block; }
+.paused { justify-content: space-between; } .paused p { flex: 1; }
+.badges { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+.badges li { display: grid; justify-items: center; text-align: center; gap: 4px; padding: 12px 6px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); opacity: .55; }
+.badges li.got { opacity: 1; border-color: color-mix(in oklab, var(--mark) 50%, var(--line)); }
+.badges i { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 40px; background: var(--panel); color: var(--muted); } .badges .got i { background: var(--mark); color: var(--ink); }
+.badges b { font-size: 13px; line-height: 1.2; } .badges small { font-size: 11.5px; line-height: 1.25; }
+.sheet-back { position: fixed; inset: 0; z-index: 20; background: rgb(0 0 0 / .5); display: grid; align-items: end; justify-items: center; }
+.sheet { width: min(100%, 520px); max-height: 85vh; overflow-y: auto; display: grid; gap: 10px; padding: 18px 18px calc(22px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; background: var(--panel); border: 1px solid var(--line); border-bottom: 0; overscroll-behavior: contain; }
+.sheet h3 { margin-top: 6px; }
+.list.tight li { min-height: 40px; }
+.list.ranks li { min-height: 50px; } .ranks .row { gap: 10px; font-weight: 600; }
+.rank-news { display: flex; align-items: center; gap: 10px; } .rank-news span { flex: 1; }
+.rank-mark { width: 22px; height: 22px; order: 3; }
+.rank-card { position: relative; display: flex; align-items: center; gap: 12px; padding-right: 14px; }
+.rank-card > img { flex: none; width: clamp(112px, 38vw, 170px); height: auto; margin: -10px -6px -10px -12px; }
+.rank-text { flex: 1; min-width: 0; display: grid; gap: 6px; } .rank-text h2 { font-size: 26px; letter-spacing: -.02em; line-height: 1.1; } .rank-text p { font-size: 14px; line-height: 1.35; }
+.rank-card .info { position: absolute; top: 6px; right: 6px; }

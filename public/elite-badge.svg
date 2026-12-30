@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-label="ELITE Platinum and Avocado Rank Badge">
+  <defs>
+    <radialGradient id="el-aura" cx="50%" cy="48%" r="50%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.4"/>
+      <stop offset="60%" stop-color="#0284c7" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="el-ti" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="35%" stop-color="#cbd5e1"/>
+      <stop offset="70%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#e0f2fe"/>
+    </linearGradient>
+    <linearGradient id="el-cyan" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ecfeff"/>
+      <stop offset="50%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#0369a1"/>
+    </linearGradient>
+    <linearGradient id="el-wing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f0f9ff"/>
+      <stop offset="62%" stop-color="#67e8f9"/>
+      <stop offset="100%" stop-color="#0891b2"/>
+    </linearGradient>
+    <linearGradient id="el-avo" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d9f99d"/>
+      <stop offset="65%" stop-color="#84cc16"/>
+      <stop offset="100%" stop-color="#365314"/>
+    </linearGradient>
+    <radialGradient id="el-pit" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#b45309"/>
+      <stop offset="60%" stop-color="#78350f"/>
+      <stop offset="100%" stop-color="#3b1603"/>
+    </radialGradient>
+    <filter id="el-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <style>
+      .el-vortex { animation: elSpin 8s linear infinite; transform-origin: 200px 200px; }
+      .el-bolt1 { animation: elZap 1.7s steps(2, end) infinite; }
+      .el-bolt2 { animation: elZap 2.2s steps(2, end) infinite 0.45s; }
+      .el-gem { animation: elPulse 2.4s ease-in-out infinite; }
+      @keyframes elSpin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+      @keyframes elZap { 0%, 100% { opacity: 0.15; } 14%, 26% { opacity: 1; } 38%, 62% { opacity: 0.25; } 74%, 84% { opacity: 0.95; } }
+      @keyframes elPulse { 0%, 100% { opacity: 0.78; } 50% { opacity: 1; } }
+    </style>
+  </defs>
+
+  <circle cx="200" cy="196" r="172" fill="url(#el-aura)"/>
+
+  <!-- Swirling Cyan Energy Vortex Ring -->
+  <g class="el-vortex" filter="url(#el-glow)">
+    <ellipse cx="200" cy="200" rx="154" ry="72" fill="none" stroke="#22d3ee" stroke-width="3.5" stroke-dasharray="160 220" transform="rotate(-16 200 200)" opacity="0.8"/>
+    <ellipse cx="200" cy="200" rx="138" ry="62" fill="none" stroke="#a5f3fc" stroke-width="2" stroke-dasharray="90 250" transform="rotate(14 200 200)" opacity="0.7"/>
+  </g>
+
+  <!-- Feathered White & Cyan Wings -->
+  <g fill="url(#el-wing)" stroke="#0f172a" stroke-width="1.6">
+    <path d="M108 184 C54 158 28 118 26 84 C60 108 86 120 116 134 Z"/>
+    <path d="M104 206 C58 194 34 162 30 132 C64 148 86 158 110 166 Z"/>
+    <path d="M112 226 C72 224 48 198 42 172 C70 182 90 190 110 194 Z"/>
+    <path d="M292 184 C346 158 372 118 374 84 C340 108 314 120 284 134 Z"/>
+    <path d="M296 206 C342 194 366 162 370 132 C336 148 314 158 290 166 Z"/>
+    <path d="M288 226 C328 224 352 198 358 172 C330 182 310 190 290 194 Z"/>
+  </g>
+
+  <!-- Angular Polished Platinum Shield -->
+  <path d="M200 50 L300 94 L288 236 L200 336 L112 236 L100 94 Z" fill="url(#el-ti)" stroke="#0f172a" stroke-width="3"/>
+  <path d="M200 68 L284 106 L274 228 L200 314 L126 228 L116 106 Z" fill="#0f172a" stroke="url(#el-cyan)" stroke-width="3"/>
+
+  <!-- Crackling Electric Cyan Lightning Arcs -->
+  <g fill="none" stroke="#67e8f9" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#el-glow)">
+    <path class="el-bolt1" d="M132 112 L152 140 L136 156 L156 184"/>
+    <path class="el-bolt2" d="M268 112 L248 140 L264 156 L244 184"/>
+    <path class="el-bolt2" d="M148 256 L168 272 L158 286 L180 298" stroke="#cffafe" stroke-width="2.2"/>
+    <path class="el-bolt1" d="M252 256 L232 272 L242 286 L220 298" stroke="#cffafe" stroke-width="2.2"/>
+  </g>
+
+  <!-- Top Icy-Cyan Diamond Gem -->
+  <g filter="url(#el-glow)" class="el-gem">
+    <polygon points="200,36 220,58 200,80 180,58" fill="url(#el-cyan)" stroke="#ecfeff" stroke-width="2"/>
+  </g>
+
+  <!-- Heavy Chrome Dumbbell -->
+  <g transform="translate(200 198)" stroke="#0f172a" stroke-width="2">
+    <rect x="-82" y="-6" width="164" height="12" rx="4" fill="url(#el-ti)"/>
+    <rect x="-90" y="-30" width="20" height="60" rx="5" fill="url(#el-ti)"/>
+    <rect x="-66" y="-22" width="12" height="44" rx="3" fill="#22d3ee"/>
+    <rect x="70" y="-30" width="20" height="60" rx="5" fill="url(#el-ti)"/>
+    <rect x="54" y="-22" width="12" height="44" rx="3" fill="#22d3ee"/>
+  </g>
+
+  <!-- Sculpted Halved Green Avocado -->
+  <g transform="translate(200 196)">
+    <path d="M0 -46 C20 -46 38 -8 38 20 C38 44 21 58 0 58 C-21 58 -38 44 -38 20 C-38 -8 -20 -46 0 -46 Z" fill="url(#el-avo)" stroke="#14532d" stroke-width="4"/>
+    <ellipse cx="0" cy="22" rx="18" ry="20" fill="url(#el-pit)" stroke="#3b1603" stroke-width="1.8"/>
+    <ellipse cx="-6" cy="14" rx="5" ry="3.5" fill="#fde68a" opacity="0.55" transform="rotate(-25 -6 14)"/>
+  </g>
+
+  <!-- Curved Platinum Ribbon Banner -->
+  <g>
+    <path d="M84 282 L118 270 L126 308 L88 318 L104 298 Z" fill="#475569" stroke="#0f172a" stroke-width="2"/>
+    <path d="M316 282 L282 270 L274 308 L312 318 L296 298 Z" fill="#475569" stroke="#0f172a" stroke-width="2"/>
+    <path d="M102 270 Q200 296 298 270 L288 310 Q200 336 112 310 Z" fill="url(#el-ti)" stroke="#0f172a" stroke-width="2.4"/>
+    <polygon points="134,284 136.5,290 143,290 137.8,294 139.8,300 134,296 128.2,300 130.2,294 125,290 131.5,290" fill="#ecfeff" stroke="#0f172a" stroke-width="1"/>
+    <polygon points="266,284 268.5,290 275,290 269.8,294 271.8,300 266,296 260.2,300 262.2,294 257,290 263.5,290" fill="#ecfeff" stroke="#0f172a" stroke-width="1"/>
+    <text x="200" y="304" text-anchor="middle" fill="#0f172a" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="26" letter-spacing="4.5">ELITE</text>
+  </g>
+</svg>

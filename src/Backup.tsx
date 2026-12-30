@@ -45,7 +45,7 @@ export default function Backup({ data, update, synced }: { data: Data; update: U
       update((d) => {
         if (r) return mergeRange(d, next, r)
         const { rev } = d
-        delete d.foods; delete d.hidden; delete d.profile; delete d.savedMeals
+        delete d.foods; delete d.hidden; delete d.profile; delete d.savedMeals; delete d.rank; delete d.paused
         Object.assign(d, next, { rev })
       })
       setMsg('Imported.')

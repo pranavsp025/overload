@@ -21,7 +21,11 @@ export interface Data {
   savedMeals?: SavedMeal[] // named meals to add in one tap
   range?: Range // only in week and month export files
   foods?: CustomFood[] // added by the user; missing in files from before the food calculator
+  rank?: RankState // worked out each Monday from the log; see rank.ts
+  paused?: string[] // Mondays of weeks left out of the rank (sick, holiday)
 }
+/** Rank as of the end of `week` (a Monday). history keeps every rank change: date is the Monday it took effect. */
+export interface RankState { tier: number; week: string; below: number; history: { date: string; tier: number; from: number }[] }
 
 export const MUSCLES: Record<string, { color: string; met: number; ex: string[] }> = {
   Chest: { color: '#ef4444', met: 5, ex: ['Bench Press', 'Incline DB Press', 'Cable Fly', 'Chest Dips', 'Push-ups'] },

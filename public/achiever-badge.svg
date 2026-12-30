@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-label="ACHIEVER Silver and Apple Rank Badge">
+  <defs>
+    <radialGradient id="ac-aura" cx="50%" cy="50%" r="48%">
+      <stop offset="0%" stop-color="#ef4444" stop-opacity="0.34"/>
+      <stop offset="55%" stop-color="#94a3b8" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ac-silver" x1="10%" y1="0%" x2="90%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="30%" stop-color="#cbd5e1"/>
+      <stop offset="60%" stop-color="#64748b"/>
+      <stop offset="100%" stop-color="#f1f5f9"/>
+    </linearGradient>
+    <radialGradient id="ac-crimson" cx="50%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#f43f5e"/>
+      <stop offset="48%" stop-color="#b91c1c"/>
+      <stop offset="100%" stop-color="#5c0909"/>
+    </radialGradient>
+    <radialGradient id="ac-apple" cx="34%" cy="32%" r="66%">
+      <stop offset="0%" stop-color="#ff9999"/>
+      <stop offset="38%" stop-color="#dc2626"/>
+      <stop offset="82%" stop-color="#7f1d1d"/>
+      <stop offset="100%" stop-color="#450a0a"/>
+    </radialGradient>
+    <filter id="ac-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <style>
+      .ac-wing-l { animation: acFlapL 3.2s ease-in-out infinite; transform-origin: 120px 195px; }
+      .ac-wing-r { animation: acFlapR 3.2s ease-in-out infinite; transform-origin: 280px 195px; }
+      .ac-orbit { animation: acSpin 9s linear infinite; transform-origin: 200px 200px; }
+      .ac-arc { animation: acPulse 2.4s ease-in-out infinite; }
+      .ac-star { animation: acTwinkle 2.2s ease-in-out infinite; }
+      @keyframes acFlapL { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-3.5deg); } }
+      @keyframes acFlapR { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(3.5deg); } }
+      @keyframes acSpin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+      @keyframes acPulse { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.95; } }
+      @keyframes acTwinkle { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+    </style>
+  </defs>
+
+  <circle cx="200" cy="200" r="168" fill="url(#ac-aura)"/>
+
+  <!-- Spinning Silver Orbital Sparkle Ring -->
+  <g class="ac-orbit" filter="url(#ac-glow)">
+    <ellipse cx="200" cy="200" rx="154" ry="72" fill="none" stroke="#e2e8f0" stroke-width="2.5" stroke-dasharray="140 240" transform="rotate(-18 200 200)" opacity="0.75"/>
+    <circle cx="62" cy="176" r="4" fill="#ffffff"/>
+    <circle cx="338" cy="222" r="3.5" fill="#fecdd3"/>
+  </g>
+
+  <!-- Sweeping Feathered Silver Wings -->
+  <g class="ac-wing-l" fill="url(#ac-silver)" stroke="#334155" stroke-width="1.6">
+    <path d="M108 186 C56 164 32 126 28 94 C60 116 86 126 118 136 Z"/>
+    <path d="M104 204 C60 198 36 166 32 138 C64 152 88 158 112 164 Z"/>
+    <path d="M108 224 C70 224 48 198 42 174 C70 182 90 188 112 192 Z"/>
+    <path d="M118 242 C86 244 66 226 58 206 C82 210 100 214 118 214 Z"/>
+  </g>
+  <g class="ac-wing-r" fill="url(#ac-silver)" stroke="#334155" stroke-width="1.6">
+    <path d="M292 186 C344 164 368 126 372 94 C340 116 314 126 282 136 Z"/>
+    <path d="M296 204 C340 198 364 166 368 138 C336 152 312 158 288 164 Z"/>
+    <path d="M292 224 C330 224 352 198 358 174 C330 182 310 188 288 192 Z"/>
+    <path d="M282 242 C314 244 334 226 342 206 C318 210 300 214 282 214 Z"/>
+  </g>
+
+  <!-- Crimson Medallion & Brushed Silver Ring -->
+  <circle cx="200" cy="198" r="112" fill="url(#ac-silver)" stroke="#1e293b" stroke-width="3"/>
+  <circle cx="200" cy="198" r="95" fill="url(#ac-crimson)" stroke="#f8fafc" stroke-width="2" stroke-opacity="0.75"/>
+  <circle cx="200" cy="198" r="78" fill="none" stroke="#fecdd3" stroke-width="1.2" stroke-dasharray="5 5" opacity="0.5"/>
+
+  <!-- Pulsing Red Energy Arcs behind apple -->
+  <g class="ac-arc" fill="none" stroke="#fda4af" stroke-width="2.5" filter="url(#ac-glow)">
+    <path d="M148 168 Q200 132 252 168"/>
+    <path d="M148 228 Q200 264 252 228"/>
+  </g>
+
+  <!-- Silver Star Accents -->
+  <g fill="url(#ac-silver)" stroke="#334155" stroke-width="1.5">
+    <polygon class="ac-star" points="200,66 206,82 223,82 209,92 214,108 200,98 186,108 191,92 177,82 194,82"/>
+    <polygon points="154,96 157,104 165,104 159,109 161,117 154,112 147,117 149,109 143,104 151,104"/>
+    <polygon points="246,96 249,104 257,104 251,109 253,117 246,112 239,117 241,109 235,104 243,104"/>
+  </g>
+
+  <!-- Crossed Chrome Dumbbells -->
+  <g stroke="#0f172a" stroke-width="2">
+    <g transform="translate(200 198) rotate(42)">
+      <rect x="-58" y="-5" width="116" height="10" rx="3" fill="url(#ac-silver)"/>
+      <rect x="-66" y="-26" width="18" height="52" rx="5" fill="url(#ac-silver)"/>
+      <rect x="-44" y="-20" width="11" height="40" rx="3" fill="#cbd5e1"/>
+      <rect x="48" y="-26" width="18" height="52" rx="5" fill="url(#ac-silver)"/>
+      <rect x="33" y="-20" width="11" height="40" rx="3" fill="#cbd5e1"/>
+    </g>
+    <g transform="translate(200 198) rotate(-42)">
+      <rect x="-58" y="-5" width="116" height="10" rx="3" fill="url(#ac-silver)"/>
+      <rect x="-66" y="-26" width="18" height="52" rx="5" fill="url(#ac-silver)"/>
+      <rect x="-44" y="-20" width="11" height="40" rx="3" fill="#cbd5e1"/>
+      <rect x="48" y="-26" width="18" height="52" rx="5" fill="url(#ac-silver)"/>
+      <rect x="33" y="-20" width="11" height="40" rx="3" fill="#cbd5e1"/>
+    </g>
+  </g>
+
+  <!-- Glossy Sculpted Crimson Apple with Silver Leaf -->
+  <g>
+    <path d="M200 168 C200 152 206 146 212 144" fill="none" stroke="#451a03" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M204 156 C218 142 238 144 236 160 C224 166 212 164 204 156 Z" fill="url(#ac-silver)" stroke="#334155" stroke-width="1.5"/>
+    <path d="M200 172 C178 160 156 178 158 206 C160 236 182 252 200 246 C218 252 240 236 242 206 C244 178 222 160 200 172 Z" fill="url(#ac-apple)" stroke="#450a0a" stroke-width="2.5"/>
+    <ellipse cx="180" cy="194" rx="8" ry="15" fill="#ffffff" opacity="0.45" transform="rotate(18 180 194)"/>
+    <circle cx="179" cy="182" r="4" fill="#ffffff" opacity="0.9"/>
+  </g>
+
+  <!-- Curved Brushed-Silver Ribbon -->
+  <g>
+    <path d="M74 284 L108 272 L116 310 L78 320 L94 300 Z" fill="#64748b" stroke="#1e293b" stroke-width="2"/>
+    <path d="M326 284 L292 272 L284 310 L322 320 L306 300 Z" fill="#64748b" stroke="#1e293b" stroke-width="2"/>
+    <path d="M92 272 Q200 298 308 272 L298 312 Q200 338 102 312 Z" fill="url(#ac-silver)" stroke="#1e293b" stroke-width="2.4"/>
+    <text x="200" y="306" text-anchor="middle" fill="#0f172a" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="24" letter-spacing="3.5">ACHIEVER</text>
+    <polygon points="200,326 203.5,334 212,334 205,339 207.5,347 200,342 192.5,347 195,339 188,334 196.5,334" fill="url(#ac-silver)" stroke="#334155" stroke-width="1.2"/>
+  </g>
+</svg>

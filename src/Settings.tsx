@@ -1,4 +1,4 @@
-import { Cloud, DatabaseBackup, Flame, RefreshCw } from 'lucide-react'
+import { ArrowLeft, Cloud, DatabaseBackup, Flame, RefreshCw } from 'lucide-react'
 import { useState, type KeyboardEvent } from 'react'
 import Backup from './Backup'
 import type { Data } from './gym'
@@ -17,7 +17,7 @@ const PAGES = [
 ]
 const OPEN = 'overload.settings' // the open tab, so checking for updates comes back to it
 
-export default function Settings({ data, update, sync, fresh }: { data: Data; update: Update; sync: Sync; fresh: ReturnType<typeof useUpdate> }) {
+export default function Settings({ data, update, sync, fresh, onBack }: { data: Data; update: Update; sync: Sync; fresh: ReturnType<typeof useUpdate>; onBack: () => void }) {
   const [page, setPage] = useState(() => PAGES.find((p) => p.id === sessionStorage.getItem(OPEN))?.id ?? PAGES[0].id)
   const go = (id: string) => {
     setPage(id)
@@ -38,7 +38,7 @@ export default function Settings({ data, update, sync, fresh }: { data: Data; up
     <>
       <header className="top">
         <div className="top-row">
-          <h1>Settings</h1>
+          <div className="row back"><button className="icon" aria-label="Back to Profile" onClick={onBack}><ArrowLeft /></button><h1>Settings</h1></div>
           <div className="about">
             <span className="muted version">Version {__BUILD__}</span>
             <button disabled={fresh.busy} onClick={fresh.refresh}><RefreshCw className={fresh.busy ? 'spin' : ''} />{fresh.busy ? 'Checking…' : 'Check for updates'}</button>

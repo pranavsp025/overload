@@ -1,7 +1,6 @@
-import type { LucideIcon } from 'lucide-react'
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type ComponentType, type PointerEvent } from 'react'
 
-interface Item<T> { id: T; label: string; icon: LucideIcon }
+interface Item<T> { id: T; label: string; icon: ComponentType }
 const REACH = 36, SPREAD = 104 // how far the curve rises, and half its width
 
 // drawn wider than the screen, so the curve isn't cut off at the first and last icon

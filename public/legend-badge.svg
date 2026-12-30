@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-label="LEGEND Mythic Lion and Fire Rank Badge">
+  <defs>
+    <radialGradient id="lg-aura" cx="50%" cy="46%" r="52%">
+      <stop offset="0%" stop-color="#f97316" stop-opacity="0.48"/>
+      <stop offset="56%" stop-color="#eab308" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lg-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="36%" stop-color="#eab308"/>
+      <stop offset="72%" stop-color="#a16207"/>
+      <stop offset="100%" stop-color="#fde047"/>
+    </linearGradient>
+    <linearGradient id="lg-obs" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#27272a"/>
+      <stop offset="50%" stop-color="#09090b"/>
+      <stop offset="100%" stop-color="#18181b"/>
+    </linearGradient>
+    <linearGradient id="lg-flame" x1="50%" y1="100%" x2="50%" y2="0%">
+      <stop offset="0%" stop-color="#dc2626"/>
+      <stop offset="50%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#fef08a"/>
+    </linearGradient>
+    <filter id="lg-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <style>
+      .lg-flame { animation: lgFlicker 0.65s ease-in-out infinite alternate; transform-origin: 200px 100px; }
+      .lg-torch { animation: lgFlicker 0.55s ease-in-out infinite alternate; transform-origin: 310px 136px; }
+      .lg-orbit { animation: lgSpin 8s linear infinite; transform-origin: 200px 206px; }
+      .lg-eye { animation: lgEye 1.8s ease-in-out infinite; }
+      .lg-e1 { animation: lgRise 2s linear infinite; }
+      .lg-e2 { animation: lgRise 2.6s linear infinite 0.7s; }
+      @keyframes lgFlicker { 0% { transform: scaleY(0.92) skewX(-3deg); } 100% { transform: scaleY(1.1) skewX(3deg); } }
+      @keyframes lgSpin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+      @keyframes lgEye { 0%, 100% { fill: #f97316; opacity: 0.75; } 50% { fill: #fef08a; opacity: 1; } }
+      @keyframes lgRise { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-56px); opacity: 0; } }
+    </style>
+  </defs>
+
+  <circle cx="200" cy="195" r="175" fill="url(#lg-aura)"/>
+
+  <!-- Rising Fire Aura behind Crown -->
+  <g class="lg-flame" filter="url(#lg-glow)" opacity="0.82">
+    <path d="M168 118 C176 74 190 48 202 24 C216 52 228 74 234 118 Z" fill="url(#lg-flame)"/>
+    <path d="M138 134 C142 98 154 78 164 60 C172 86 176 106 176 130 Z" fill="url(#lg-flame)" opacity="0.7"/>
+    <path d="M262 134 C258 98 246 78 236 60 C228 86 224 106 224 130 Z" fill="url(#lg-flame)" opacity="0.7"/>
+  </g>
+
+  <!-- Swirling Fiery Orange Ember Ring -->
+  <g class="lg-orbit" filter="url(#lg-glow)">
+    <ellipse cx="200" cy="206" rx="158" ry="70" fill="none" stroke="#f97316" stroke-width="3.2" stroke-dasharray="150 240" transform="rotate(-14 200 206)" opacity="0.85"/>
+    <circle cx="52" cy="194" r="4" fill="#fde047"/>
+    <circle cx="348" cy="218" r="3.5" fill="#fb923c"/>
+  </g>
+
+  <!-- Flaming Golden Torch (right) -->
+  <g>
+    <rect x="302" y="132" width="14" height="92" rx="4" fill="url(#lg-gold)" stroke="#451a03" stroke-width="2" transform="rotate(10 309 178)"/>
+    <path d="M296 136 L326 136 L318 152 L302 152 Z" fill="url(#lg-gold)" stroke="#451a03" stroke-width="1.6"/>
+    <path class="lg-torch" d="M310 74 C328 96 334 114 324 134 C316 138 304 138 296 134 C286 116 294 96 310 74 Z" fill="url(#lg-flame)" filter="url(#lg-glow)"/>
+    <circle class="lg-e1" cx="304" cy="84" r="3.5" fill="#fde047"/>
+    <circle class="lg-e2" cx="320" cy="96" r="3" fill="#fb923c"/>
+  </g>
+
+  <!-- Golden Laurel Wreaths -->
+  <g fill="url(#lg-gold)" stroke="#451a03" stroke-width="1.2">
+    <ellipse cx="86" cy="242" rx="16" ry="6.5" transform="rotate(-38 86 242)"/>
+    <ellipse cx="76" cy="212" rx="17" ry="6.5" transform="rotate(-20 76 212)"/>
+    <ellipse cx="76" cy="182" rx="16.5" ry="6.5" transform="rotate(0 76 182)"/>
+    <ellipse cx="314" cy="242" rx="16" ry="6.5" transform="rotate(38 314 242)"/>
+    <ellipse cx="324" cy="212" rx="17" ry="6.5" transform="rotate(20 324 212)"/>
+    <ellipse cx="324" cy="182" rx="16.5" ry="6.5" transform="rotate(0 324 182)"/>
+  </g>
+
+  <!-- Ornate Obsidian & Burnished-Gold Shield -->
+  <path d="M200 50 L304 94 C304 222 272 296 200 344 C128 296 96 222 96 94 Z" fill="url(#lg-gold)" stroke="#422006" stroke-width="3.2"/>
+  <path d="M200 68 L288 106 C288 214 260 280 200 324 C140 280 112 214 112 106 Z" fill="url(#lg-obs)" stroke="#eab308" stroke-width="2"/>
+
+  <!-- Faceted Ruby Gems -->
+  <polygon points="200,38 214,54 200,70 186,54" fill="#dc2626" stroke="#fef08a" stroke-width="1.6"/>
+  <polygon points="200,308 214,324 200,340 186,324" fill="#dc2626" stroke="#fef08a" stroke-width="1.6"/>
+
+  <!-- Heavy Gold Barbell gripped in Lion's jaws -->
+  <g transform="translate(200 222)" stroke="#451a03" stroke-width="2">
+    <rect x="-86" y="-6" width="172" height="12" rx="3" fill="url(#lg-gold)"/>
+    <rect x="-94" y="-30" width="20" height="60" rx="5" fill="#27272a" stroke="url(#lg-gold)" stroke-width="2.5"/>
+    <rect x="74" y="-30" width="20" height="60" rx="5" fill="#27272a" stroke="url(#lg-gold)" stroke-width="2.5"/>
+  </g>
+
+  <!-- Roaring Golden Lion Head & Ruby-Studded Crown -->
+  <g>
+    <path d="M162 118 L168 84 L184 104 L200 76 L216 104 L232 84 L238 118 Z" fill="url(#lg-gold)" stroke="#451a03" stroke-width="2"/>
+    <circle cx="200" cy="108" r="4" fill="#dc2626" stroke="#fef08a" stroke-width="1"/>
+    <circle cx="176" cy="112" r="3" fill="#dc2626"/>
+    <circle cx="224" cy="112" r="3" fill="#dc2626"/>
+    <!-- Mane -->
+    <path d="M200 116 C236 116 256 142 250 176 C256 196 240 222 200 232 C160 222 144 196 150 176 C144 142 164 116 200 116 Z" fill="url(#lg-gold)" stroke="#451a03" stroke-width="2.5"/>
+    <!-- Face -->
+    <path d="M174 142 Q200 132 226 142 L230 190 Q200 214 170 190 Z" fill="#f59e0b" stroke="#451a03" stroke-width="2"/>
+    <!-- Glowing Eyes -->
+    <polygon class="lg-eye" points="180,158 194,164 184,168" filter="url(#lg-glow)"/>
+    <polygon class="lg-eye" points="220,158 206,164 216,168" filter="url(#lg-glow)"/>
+    <!-- Nose & Roaring Jaws -->
+    <polygon points="200,174 208,182 192,182" fill="#451a03"/>
+    <path d="M186 192 Q200 206 214 192 Z" fill="#7f1d1d" stroke="#451a03" stroke-width="1.6"/>
+  </g>
+
+  <!-- Curved Gold & Ruby Ribbon Banner -->
+  <g>
+    <path d="M78 282 L114 270 L122 308 L82 318 L98 298 Z" fill="#7f1d1d" stroke="url(#lg-gold)" stroke-width="2"/>
+    <path d="M322 282 L286 270 L278 308 L318 318 L302 298 Z" fill="#7f1d1d" stroke="url(#lg-gold)" stroke-width="2"/>
+    <path d="M96 270 Q200 296 304 270 L294 310 Q200 336 106 310 Z" fill="url(#lg-gold)" stroke="#7f1d1d" stroke-width="3.2"/>
+    <polygon points="128,284 134,292 128,300 122,292" fill="#dc2626" stroke="#fef08a" stroke-width="1"/>
+    <polygon points="272,284 278,292 272,300 266,292" fill="#dc2626" stroke="#fef08a" stroke-width="1"/>
+    <text x="200" y="304" text-anchor="middle" fill="#271003" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="26" letter-spacing="4">LEGEND</text>
+  </g>
+</svg>
