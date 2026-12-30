@@ -7,10 +7,14 @@ export interface Exercise { id: number; date: string; name: string; muscle: stri
 // Not in DayOS yet
 export interface Meal { id: number; date: string; name: string; calories: number; protein: number; carbs: number; fat: number }
 export interface Body { date: string; weight_kg: number; water_ml: number }
+/** For working out daily calories. 0 or '' means not filled in. */
+export interface Profile { sex: '' | 'male' | 'female'; age: number; height_cm: number; activity: number }
 export interface Data {
   app: string; version: number; rev: number
   settings: { weight_kg: number; calorie_goal: number; protein_goal: number }
   days: GymDay[]; exercises: Exercise[]; meals: Meal[]; body: Body[]
+  hidden?: string[] // exercises the user took off the pick list, as listKey()
+  profile?: Profile
   foods?: CustomFood[] // added by the user; missing in files from before the food calculator
 }
 
@@ -54,6 +58,7 @@ export const ensureBody = (d: Data, date: string) => {
   return x
 }
 export const exercisesOn = (d: Data, date: string) => d.exercises.filter((x) => x.date === date).sort((a, b) => a.order - b.order || a.id - b.id)
+export const listKey = (name: string, muscle: string) => `${muscle}/${name}`.toLowerCase()
 export const nextId = (l: { id: number }[]) => l.reduce((a, x) => Math.max(a, x.id), 0) + 1
 export const volume = (l: Exercise[]) => Math.round(l.filter((x) => x.muscle !== 'Cardio').flatMap((x) => x.sets).reduce((a, s) => a + (s.done ? s.reps * s.weight : 0), 0))
 

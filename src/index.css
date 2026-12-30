@@ -105,3 +105,10 @@ dialog::backdrop { background: rgb(0 0 0 / .5); }
 .teach input { background: var(--panel); }
 .list li > .row, .list li > b { flex: none; }
 .notice .row { flex-wrap: wrap; }
+.wrap { flex-wrap: wrap; }
+.ex-head { display: flex; align-items: center; } .ex-head .grow { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ex-head .icon { width: 40px; } .ex-head .icon:last-child { margin-right: -8px; }
+.grip { cursor: grab; touch-action: none; margin-left: -12px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+[data-dragging] { box-shadow: 0 12px 32px rgb(0 0 0 / .35); border-color: var(--mark); } [data-dragging] .grip { cursor: grabbing; }
+.pair { display: inline-flex; } .pair button:first-child { border-radius: 12px 0 0 12px; } .pair button:last-child { border-radius: 0 12px 12px 0; border-left: 0; padding: 0 12px; color: var(--muted); } .pair svg { width: 16px; height: 16px; }
+.fields.three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }

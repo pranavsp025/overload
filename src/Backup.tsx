@@ -17,7 +17,7 @@ export default function Backup({ data, update, synced }: { data: Data; update: U
       if (!valid(next)) throw new Error()
       const n = (d: Data) => `${d.exercises.length} exercises and ${d.meals.length} meals`
       if (!confirm(`Replace everything here (${n(data)}) with ${f.name} (${n(next)})?`)) return
-      update((d) => { const { rev } = d; delete d.foods; Object.assign(d, next, { rev }) })
+      update((d) => { const { rev } = d; delete d.foods; delete d.hidden; delete d.profile; Object.assign(d, next, { rev }) })
       setMsg('Imported.')
     } catch { setMsg(`${f.name} isn't an Overload export. Nothing was changed.`) }
   }

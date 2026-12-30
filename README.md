@@ -45,6 +45,8 @@ The built-in foods are the table in `src/foods.ts`. Values are approximate, per 
 | `meals` | `id, date, name, calories, protein, carbs, fat` | no table yet |
 | `body` | `date, weight_kg, water_ml` | no table yet |
 | `foods` | your own foods: `name, per` (`100g` or `piece`)`, calories, protein, carbs, fat`. Missing until you add one | no table yet |
+| `hidden` | added exercises taken off the pick list, as `muscle/name`. Missing until you remove one | not needed |
+| `profile` | `sex, age, height_cm, activity`, for the calorie need calculator (Mifflin-St Jeor). Missing until filled in | no table yet |
 | `settings` | `weight_kg, calorie_goal, protein_goal` | `weight_kg` is `gym.weight_kg` |
 
 For the DayOS import:

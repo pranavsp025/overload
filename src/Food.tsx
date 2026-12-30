@@ -2,6 +2,7 @@ import { GlassWater, Minus, Plus, TriangleAlert, X } from 'lucide-react'
 import { useState } from 'react'
 import { lookup, sameName, total, type CustomFood, type Item, type Macros } from './foods'
 import { ensureBody, ensureDay, estimate, exercisesOn, getDay, nextId, type Data, type Meal } from './gym'
+import Needs from './Needs'
 import type { Update } from './store'
 import { Field, Num, WeekStrip } from './ui'
 
@@ -118,6 +119,8 @@ export default function Food({ data, date, setDate, update }: { data: Data; date
           <Field label="Protein" unit="g"><Num label="Protein goal" value={protein_goal} onChange={(n) => update((d) => { d.settings.protein_goal = Math.round(n) })} /></Field>
         </div>
       </section>
+
+      <Needs data={data} update={update} />
     </>
   )
 }

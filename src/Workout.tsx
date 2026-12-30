@@ -1,8 +1,9 @@
-import { Check, Moon, Plus, RotateCcw, Trash2, X } from 'lucide-react'
+import { Check, GripVertical, Moon, Pencil, Plus, RotateCcw, Trash2, X } from 'lucide-react'
 import { useRef, useState } from 'react'
-import { MUSCLES, SPLITS, colorOf, ensureDay, exercisesOn, fmt, getDay, lastSame, lastTime, nextId, setText, volume, type Data, type Exercise, type GymDay } from './gym'
+import { MUSCLES, SPLITS, colorOf, ensureDay, exercisesOn, fmt, getDay, lastSame, lastTime, listKey, nextId, setText, volume, type Data, type Exercise, type GymDay } from './gym'
 import type { Update } from './store'
 import { Field, Num, WeekStrip } from './ui'
+import { useReorder } from './useReorder'
 
 interface Props { data: Data; date: string; setDate: (k: string) => void; update: Update }
 
@@ -10,6 +11,8 @@ export default function Workout({ data, date, setDate, update }: Props) {
   const day = getDay(data, date), list = exercisesOn(data, date)
   const rest = day.focus.includes('Rest')
   const [editing, setEditing] = useState(false)
+  const [editId, setEditId] = useState(0) // the card being edited
+  const { card, handle } = useReorder(list.map((x) => x.id), (ids) => update((d) => { for (const x of d.exercises) if (ids.includes(x.id)) x.order = ids.indexOf(x.id) }))
   const picker = useRef<HTMLDialogElement>(null)
   const same = lastSame(data, day)
   const sets = list.flatMap((x) => x.sets), done = sets.filter((s) => s.done).length
@@ -25,9 +28,13 @@ export default function Workout({ data, date, setDate, update }: Props) {
     const prev = lastTime(d, name, date), today = exercisesOn(d, date)
     const sets = prev?.sets.map((s) => ({ ...s, done: false })) ?? Array.from({ length: muscle === 'Cardio' ? 1 : 3 }, () => ({ reps: 10, weight: 0, done: false }))
     d.exercises.push({ id: nextId(d.exercises), date, name, muscle, sets, order: (today.at(-1)?.order ?? -1) + 1, note: '', x: 0, y: 0 })
+    d.hidden = d.hidden?.filter((k) => k !== listKey(name, muscle))
+    addFocus(d, muscle)
+  })
+  const addFocus = (d: Data, muscle: string) => {
     const g = ensureDay(d, date)
     if (muscle !== 'Warm-up' && !g.focus.includes(muscle)) g.focus = [...g.focus.filter((f) => f !== 'Rest'), muscle]
-  })
+  }
   const repeat = () => update((d) => {
     for (const x of exercisesOn(d, same!)) d.exercises.push({ ...x, id: nextId(d.exercises), date, note: '', sets: x.sets.map((s) => ({ ...s, done: false })) })
   })
@@ -71,11 +78,17 @@ export default function Workout({ data, date, setDate, update }: Props) {
       {list.map((x) => {
         const prev = lastTime(data, x.name, date), cardio = x.muscle === 'Cardio'
         return (
-          <section key={x.id} className="ex" style={{ borderLeftColor: colorOf(x.muscle) }}>
-            <div className="top-row">
-              <div><h3>{x.name}</h3><p className="muted">{prev ? `Last time (${fmt(prev.date, { day: 'numeric', month: 'short' })}): ${setText(prev)}` : x.muscle}</p></div>
+          <section key={x.id} className="ex" {...card(x.id)} style={{ ...card(x.id).style, borderLeftColor: colorOf(x.muscle) }}>
+            <div className="ex-head">
+              {list.length > 1 && <button className="icon grip" aria-label={`Move ${x.name}. Drag, or use the up and down arrow keys`} {...handle(x.id)}><GripVertical /></button>}
+              <div className="grow"><h3>{x.name}</h3><p className="muted">{prev ? `Last time (${fmt(prev.date, { day: 'numeric', month: 'short' })}): ${setText(prev)}` : x.muscle}</p></div>
+              <button className="icon" aria-label={`Edit ${x.name}`} aria-expanded={editId === x.id} onClick={() => setEditId(editId === x.id ? 0 : x.id)}><Pencil /></button>
               <button className="icon" aria-label={`Delete ${x.name}`} onClick={() => { if (!x.sets.some((s) => s.done) || confirm(`Delete ${x.name} and its sets?`)) update((d) => { d.exercises = d.exercises.filter((o) => o.id !== x.id) }) }}><Trash2 /></button>
             </div>
+            {editId === x.id && <ExerciseForm name={x.name} muscle={x.muscle} hint="Changes this day only." onClose={() => setEditId(0)} onSave={(name, muscle) => {
+              update((d) => { const o = d.exercises.find((e) => e.id === x.id); if (o) { Object.assign(o, { name, muscle }); addFocus(d, muscle) } })
+              setEditId(0)
+            }} />}
             {x.sets.map((s, i) => (
               <div key={i} className={`set ${s.done ? 'done' : ''}`}>
                 <span className="muted">{i + 1}</span>
@@ -105,24 +118,59 @@ export default function Workout({ data, date, setDate, update }: Props) {
         <textarea rows={2} aria-label="Note" placeholder="How did it go?" value={day.note} onChange={(e) => saveDay({ note: e.target.value })} />
       </section>
 
-      <Picker ref={picker} data={data} focus={day.focus} onAdd={add} />
+      <Picker ref={picker} data={data} focus={day.focus} onAdd={add} update={update} />
     </>
   )
 }
 
-function Picker({ ref, data, focus, onAdd }: { ref: React.RefObject<HTMLDialogElement | null>; data: Data; focus: string[]; onAdd: (name: string, muscle: string) => void }) {
+const GROUPS = Object.keys(MUSCLES).filter((m) => m !== 'Rest')
+
+function ExerciseForm({ name, muscle, hint, onSave, onRemove, onClose }: { name: string; muscle: string; hint: string; onSave: (name: string, muscle: string) => void; onRemove?: () => void; onClose: () => void }) {
+  const [n, setN] = useState(name)
+  const [m, setM] = useState(muscle)
+  return (
+    <form className="teach" aria-label={`Edit ${name}`} onSubmit={(e) => { e.preventDefault(); if (n.trim()) onSave(n.trim(), m) }}>
+      <input aria-label="Exercise name" value={n} onChange={(e) => setN(e.target.value)} />
+      <select aria-label="Muscle" value={m} onChange={(e) => setM(e.target.value)}>{GROUPS.map((g) => <option key={g}>{g}</option>)}</select>
+      <p className="muted">{hint}</p>
+      <div className="row wrap">
+        <button className="btn small primary" disabled={!n.trim()}>Save</button>
+        <button type="button" className="btn small" onClick={onClose}>Cancel</button>
+        {onRemove && <button type="button" className="btn small" onClick={onRemove}><Trash2 />Remove from list</button>}
+      </div>
+    </form>
+  )
+}
+
+function Picker({ ref, data, focus, onAdd, update }: { ref: React.RefObject<HTMLDialogElement | null>; data: Data; focus: string[]; onAdd: (name: string, muscle: string) => void; update: Update }) {
   const [q, setQ] = useState('')
   const [group, setGroup] = useState('')
-  const close = () => { ref.current?.close(); setQ('') }
+  const [edit, setEdit] = useState<{ name: string; muscle: string } | null>(null)
+  const reset = () => { setQ(''); setEdit(null) }
+  const close = () => { ref.current?.close(); reset() }
   const pick = (n: string, m: string) => { onAdd(n, m); close() }
-  const groups = Object.keys(MUSCLES).filter((m) => m !== 'Rest').sort((a, b) => +focus.includes(b) - +focus.includes(a))
-  const names = (m: string) => [...new Set([...MUSCLES[m].ex, ...data.exercises.filter((x) => x.muscle === m).map((x) => x.name)])]
+  const groups = [...GROUPS].sort((a, b) => +focus.includes(b) - +focus.includes(a))
+  const own = (m: string) => [...new Set(data.exercises.filter((x) => x.muscle === m && !MUSCLES[m].ex.includes(x.name) && !data.hidden?.includes(listKey(x.name, m))).map((x) => x.name))]
+  const names = (m: string) => [...MUSCLES[m].ex, ...own(m)]
   const term = q.trim().toLowerCase()
   const shown = groups.map((m) => [m, names(m).filter((n) => n.toLowerCase().includes(term))] as const).filter(([, l]) => l.length)
   const exact = groups.some((m) => names(m).some((n) => n.toLowerCase() === term))
   const target = group || groups[0]
+  // every logged entry is renamed too, so "last time" keeps working
+  const rename = (name: string, muscle: string) => {
+    update((d) => {
+      const old = listKey(edit!.name, edit!.muscle)
+      for (const x of d.exercises) if (listKey(x.name, x.muscle) === old) Object.assign(x, { name, muscle })
+      d.hidden = d.hidden?.filter((k) => k !== listKey(name, muscle))
+    })
+    setEdit(null)
+  }
+  const remove = () => {
+    update((d) => { d.hidden = [...(d.hidden ?? []), listKey(edit!.name, edit!.muscle)] })
+    setEdit(null)
+  }
   return (
-    <dialog ref={ref} aria-label="Add exercise" onClose={() => setQ('')} onClick={(e) => { if (e.target === e.currentTarget) close() }}>
+    <dialog ref={ref} aria-label="Add exercise" onClose={reset} onClick={(e) => { if (e.target === e.currentTarget) close() }}>
       <div className="sheet">
         <div className="row"><input type="search" aria-label="Search or name an exercise" placeholder="Search or type a new one" value={q} onChange={(e) => setQ(e.target.value)} /><button className="icon" aria-label="Close" onClick={close}><X /></button></div>
         {term && !exact && (
@@ -135,7 +183,12 @@ function Picker({ ref, data, focus, onAdd }: { ref: React.RefObject<HTMLDialogEl
           {shown.map(([m, l]) => (
             <div key={m}>
               <h3 className="focus"><span><i style={{ background: colorOf(m) }} />{m}</span></h3>
-              <div className="chips">{l.map((n) => <button key={n} onClick={() => pick(n, m)}>{n}</button>)}</div>
+              <div className="chips">
+                {l.map((n) => own(m).includes(n) ? (
+                  <span key={n} className="pair"><button onClick={() => pick(n, m)}>{n}</button><button aria-label={`Edit or remove ${n}`} onClick={() => setEdit({ name: n, muscle: m })}><Pencil /></button></span>
+                ) : <button key={n} onClick={() => pick(n, m)}>{n}</button>)}
+              </div>
+              {edit?.muscle === m && l.includes(edit.name) && <ExerciseForm key={edit.name} {...edit} hint="Saving renames it in past workouts too. Removing only takes it off this list; past workouts keep it." onSave={rename} onRemove={remove} onClose={() => setEdit(null)} />}
             </div>
           ))}
         </div>
