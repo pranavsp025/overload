@@ -38,6 +38,7 @@ export default function Needs({ data, update }: { data: Data; update: Update }) 
   const base = problem ? 0 : maintain(p, kg)
 
   return (
+    <>
     <section>
       <h2>How many calories do I need?</h2>
       <div className="chips" role="group" aria-label="Sex">
@@ -73,6 +74,41 @@ export default function Needs({ data, update }: { data: Data; update: Update }) 
           <p className="muted">An estimate. Your workouts are already counted in Activity, so don't add burned calories on top.</p>
         </>
       )}
+    </section>
+    <Protein data={data} update={update} />
+    </>
+  )
+}
+
+const PROTEIN: [string, string, number][] = [
+  ['Not training', 'the minimum for health', 0.8],
+  ['Training to build muscle', 'more than this adds little', 1.6],
+  ['Losing fat while training', 'helps keep muscle while eating less', 2],
+]
+
+/** Daily protein from body weight. */
+function Protein({ data, update }: { data: Data; update: Update }) {
+  const kg = data.settings.weight_kg, goal = data.settings.protein_goal
+  return (
+    <section>
+      <h2>How much protein do I need?</h2>
+      {kg < 30 || kg > 250 ? <p className="muted">Enter your weight above to see this.</p> : <>
+        <p className="muted">For your weight, {kg} kg.</p>
+        <ul className="list" aria-label="Daily protein">
+          {PROTEIN.map(([name, why, g]) => {
+            const v = Math.round((kg * g) / 5) * 5
+            return (
+              <li key={name}>
+                <div><b>{name}</b><p className="muted">{g} g per kg: {why}</p></div>
+                <span className="row"><b>{v} g</b>{v === goal
+                  ? <button className="btn small" disabled>Your goal</button>
+                  : <button className="btn small" aria-label={`Use ${v} g as my protein goal`} onClick={() => update((d) => { d.settings.protein_goal = v })}>Use</button>}</span>
+              </li>
+            )
+          })}
+        </ul>
+        <p className="muted">If you carry a lot of extra weight, work it out from the weight you're aiming for instead.</p>
+      </>}
     </section>
   )
 }

@@ -1,10 +1,11 @@
-import { CalendarDays, Dumbbell, RefreshCw, Settings as Gear, Utensils } from 'lucide-react'
+import { CalendarDays, Dumbbell, RefreshCw, Settings as Gear, TrendingUp, Utensils } from 'lucide-react'
 import { useState } from 'react'
 import { key } from './gym'
 import { LOCAL, useData } from './store'
 import { useSync } from './sync'
 import Food from './Food'
 import Month from './Month'
+import Progress from './Progress'
 import Settings from './Settings'
 import TabBar from './TabBar'
 import { useUpdate } from './useUpdate'
@@ -13,6 +14,7 @@ import Workout from './Workout'
 const TABS = [
   { id: 'workout', label: 'Workout', icon: Dumbbell },
   { id: 'month', label: 'Month', icon: CalendarDays },
+  { id: 'progress', label: 'Progress', icon: TrendingUp },
   { id: 'food', label: 'Food', icon: Utensils },
   { id: 'settings', label: 'Settings', icon: Gear },
 ] as const
@@ -57,6 +59,7 @@ export default function App() {
         {sync.state === 'error' && tab !== 'settings' && <div className="notice" role="alert"><p>Sync stopped. {sync.error} Your changes are still saved here.</p></div>}
         {tab === 'workout' && <Workout key={date} data={data} date={date} setDate={setDate} update={update} />}
         {tab === 'month' && <Month data={data} date={date} onPick={(k) => { setDate(k); go('workout') }} />}
+        {tab === 'progress' && <Progress data={data} />}
         {tab === 'food' && <Food key={date} data={data} date={date} setDate={setDate} update={update} />}
         {tab === 'settings' && <Settings data={data} update={update} sync={sync} fresh={fresh} />}
       </main>

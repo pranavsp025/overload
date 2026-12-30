@@ -6,6 +6,7 @@ export interface GymDay { date: string; focus: string[]; calories_burned: number
 export interface Exercise { id: number; date: string; name: string; muscle: string; sets: GymSet[]; order: number; note: string; x: number; y: number }
 // Not in DayOS yet
 export interface Meal { id: number; date: string; name: string; calories: number; protein: number; carbs: number; fat: number }
+export interface SavedMeal { id: number; name: string; calories: number; protein: number; carbs: number; fat: number }
 export interface Body { date: string; weight_kg: number; water_ml: number }
 /** For working out daily calories. 0 or '' means not filled in. */
 export interface Profile { sex: '' | 'male' | 'female'; age: number; height_cm: number; activity: number }
@@ -16,6 +17,7 @@ export interface Data {
   days: GymDay[]; exercises: Exercise[]; meals: Meal[]; body: Body[]
   hidden?: string[] // exercises the user took off the pick list, as listKey()
   profile?: Profile
+  savedMeals?: SavedMeal[] // named meals to add in one tap
   range?: Range // only in week and month export files
   foods?: CustomFood[] // added by the user; missing in files from before the food calculator
 }
@@ -61,6 +63,17 @@ export const ensureBody = (d: Data, date: string) => {
 }
 export const exercisesOn = (d: Data, date: string) => d.exercises.filter((x) => x.date === date).sort((a, b) => a.order - b.order || a.id - b.id)
 export const listKey = (name: string, muscle: string) => `${muscle}/${name}`.toLowerCase()
+/** Muscles worth a reminder. Cardio, warm-ups and rest aren't. */
+export const TRACKED = Object.keys(MUSCLES).filter((m) => !['Cardio', 'Warm-up', 'Rest'].includes(m))
+export const daysBetween = (a: string, b: string) => Math.round((parse(b).getTime() - parse(a).getTime()) / 864e5)
+/** Latest date up to `until` each muscle was trained: a ticked set for it, or an earlier day where only the day type was set and no exercises were logged. */
+export const lastTrained = (d: Data, until: string) => {
+  const out: Record<string, string> = {}, logged = new Set(d.exercises.map((x) => x.date))
+  const mark = (m: string, date: string) => { if (TRACKED.includes(m) && !(out[m] >= date)) out[m] = date }
+  for (const x of d.exercises) if (x.date <= until && x.sets.some((s) => s.done)) mark(x.muscle, x.date)
+  for (const day of d.days) if (day.date < until && !logged.has(day.date)) day.focus.forEach((m) => mark(m, day.date))
+  return out
+}
 export const nextId = (l: { id: number }[]) => l.reduce((a, x) => Math.max(a, x.id), 0) + 1
 export const volume = (l: Exercise[]) => Math.round(l.filter((x) => x.muscle !== 'Cardio').flatMap((x) => x.sets).reduce((a, s) => a + (s.done ? s.reps * s.weight : 0), 0))
 
@@ -76,6 +89,50 @@ export const setText = (x: Exercise) => {
   const done = x.sets.filter((s) => s.done)
   if (x.muscle === 'Cardio') return `${done.reduce((a, s) => a + s.reps, 0)} min`
   return done.map((s) => (s.weight ? `${s.weight}×${s.reps}` : `${s.reps}`)).join(', ')
+}
+
+const kg = (n: number) => `${+n.toFixed(2)} kg`
+/** The smallest usual jump: 5 kg for legs, 1 kg for light dumbbells, otherwise 2.5 kg. */
+export const stepFor = (muscle: string, weight: number) => (muscle === 'Legs' ? 5 : weight < 10 ? 1 : 2.5)
+
+export interface Suggestion { text: string; from?: number; to?: number; moreReps?: boolean }
+/** Progressive overload from last time: every set at the top weight ticked means go up a step, otherwise stay. */
+export function suggest(d: Data, x: Exercise): Suggestion | null {
+  const prev = lastTime(d, x.name, x.date)
+  if (!prev || x.muscle === 'Cardio') return null
+  const top = Math.max(...prev.sets.filter((s) => s.done).map((s) => s.weight))
+  if (top > 0) {
+    if (!prev.sets.filter((s) => s.weight === top).every((s) => s.done)) return { text: `Stay at ${kg(top)} until you finish every set.` }
+    const to = top + stepFor(x.muscle, top)
+    return { text: `Try ${kg(to)}: you finished every set at ${kg(top)} last time.`, from: top, to }
+  }
+  if (!prev.sets.every((s) => s.done)) return { text: 'Repeat last time\'s reps until you finish every set.' }
+  return { text: 'Try one more rep on each set: you finished them all last time.', moreReps: true }
+}
+
+export interface Best { set: number; text: string }
+/** Sets that beat everything ticked on earlier days. Nothing for the first time you do an exercise. */
+export function records(d: Data, x: Exercise): Best[] {
+  const past = d.exercises.filter((o) => o.date < x.date && o.name.toLowerCase() === x.name.toLowerCase())
+  const old = past.flatMap((o) => o.sets.filter((s) => s.done))
+  const done = x.sets.map((s, i) => ({ ...s, i })).filter((s) => s.done)
+  if (!old.length || !done.length) return []
+  if (x.muscle === 'Cardio') {
+    const best = Math.max(...[...new Set(past.map((o) => o.date))].map((day) => past.filter((o) => o.date === day).flatMap((o) => o.sets).reduce((a, s) => a + (s.done ? s.reps : 0), 0)))
+    const now = done.reduce((a, s) => a + s.reps, 0)
+    return now > best ? [{ set: done.at(-1)!.i, text: `Longest yet: ${now} min` }] : []
+  }
+  const heaviest = Math.max(...old.map((s) => s.weight))
+  if (heaviest === 0 && done.every((s) => s.weight === 0)) {
+    const top = done.reduce((a, s) => (s.reps > a.reps ? s : a))
+    return top.reps > Math.max(...old.map((s) => s.reps)) ? [{ set: top.i, text: `Most reps yet: ${top.reps}` }] : []
+  }
+  const top = done.reduce((a, s) => (s.weight > a.weight || (s.weight === a.weight && s.reps > a.reps) ? s : a))
+  if (top.weight > heaviest) return [{ set: top.i, text: `Heaviest yet: ${kg(top.weight)} × ${top.reps}` }]
+  // more reps than ever at this weight or anything heavier
+  const reps = done.filter((s) => s.weight > 0 && s.reps > Math.max(0, ...old.filter((o) => o.weight >= s.weight).map((o) => o.reps)) && old.some((o) => o.weight >= s.weight))
+  const best = reps.sort((a, b) => b.weight - a.weight || b.reps - a.reps)[0]
+  return best ? [{ set: best.i, text: `Most reps at ${kg(best.weight)}: ${best.reps}` }] : []
 }
 
 /** kcal ≈ MET × body kg × hours, plus steps. Each done set counts as 2.5 min; cardio uses its logged minutes. */

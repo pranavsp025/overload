@@ -1,6 +1,6 @@
-import { Check, GripVertical, Moon, Pencil, Plus, RotateCcw, Trash2, X } from 'lucide-react'
-import { useRef, useState } from 'react'
-import { MUSCLES, SPLITS, colorOf, ensureDay, exercisesOn, fmt, getDay, lastSame, lastTime, listKey, nextId, setText, volume, type Data, type Exercise, type GymDay } from './gym'
+import { Check, GripVertical, Moon, Pencil, Plus, RotateCcw, Trash2, Trophy, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { MUSCLES, SPLITS, colorOf, daysBetween, key, lastTrained, ensureDay, exercisesOn, fmt, getDay, lastSame, lastTime, listKey, nextId, records, setText, suggest, volume, type Data, type Exercise, type GymDay } from './gym'
 import type { Update } from './store'
 import { Field, Num, WeekStrip } from './ui'
 import { useReorder } from './useReorder'
@@ -12,9 +12,20 @@ export default function Workout({ data, date, setDate, update }: Props) {
   const rest = day.focus.includes('Rest')
   const [editing, setEditing] = useState(false)
   const [editId, setEditId] = useState(0) // the card being edited
+  const [cheer, setCheer] = useState('') // a new record, shown for a moment
+  useEffect(() => { if (!cheer) return; const t = setTimeout(() => setCheer(''), 3500); return () => clearTimeout(t) }, [cheer])
+  const tick = (x: Exercise, i: number) => {
+    const next = { ...x, sets: x.sets.map((s, j) => (j === i ? { ...s, done: !s.done } : s)) }
+    const best = next.sets[i].done && records(data, next).find((r) => r.set === i)
+    if (best) setCheer(best.text)
+    setEx(x.id, (e) => { e.sets[i].done = !e.sets[i].done })
+  }
   const { card, handle } = useReorder(list.map((x) => x.id), (ids) => update((d) => { for (const x of d.exercises) if (ids.includes(x.id)) x.order = ids.indexOf(x.id) }))
   const picker = useRef<HTMLDialogElement>(null)
   const same = lastSame(data, day)
+  const today = key(new Date())
+  // muscles not trained for a week or more, longest first; only on today, before anything is picked
+  const due = date === today && !day.focus.length ? Object.entries(lastTrained(data, today)).map(([m, d]) => [m, daysBetween(d, today)] as const).filter(([, n]) => n >= 7).sort((a, b) => b[1] - a[1]).slice(0, 3) : []
   const sets = list.flatMap((x) => x.sets), done = sets.filter((s) => s.done).length
 
   const saveDay = (p: Partial<GymDay>) => update((d) => { Object.assign(ensureDay(d, date), p) })
@@ -47,6 +58,14 @@ export default function Workout({ data, date, setDate, update }: Props) {
       {!day.focus.length && !editing ? (
         <section>
           <h2>What are you training?</h2>
+          {due.length > 0 && (
+            <div className="stack">
+              <p className="muted">Not trained lately</p>
+              <div className="chips">
+                {due.map(([m, n]) => <button key={m} onClick={() => saveDay({ focus: [m] })}><i style={{ background: colorOf(m) }} />{m}<span className="muted">{n} days</span></button>)}
+              </div>
+            </div>
+          )}
           <div className="splits">
             {SPLITS.map((f) => (
               <button key={f.join()} onClick={() => saveDay({ focus: f })}>
@@ -77,6 +96,13 @@ export default function Workout({ data, date, setDate, update }: Props) {
 
       {list.map((x) => {
         const prev = lastTime(data, x.name, date), cardio = x.muscle === 'Cardio'
+        const tip = suggest(data, x), best = records(data, x), started = x.sets.some((s) => s.done)
+        // the suggestion is in use once a set carries the new weight, or every set has more reps than last time
+        const used = tip?.to !== undefined ? x.sets.some((s) => s.weight >= tip.to!) : tip?.moreReps ? x.sets.every((s, i) => s.reps > (prev?.sets[i]?.reps ?? Infinity)) : true
+        const use = () => setEx(x.id, (e) => {
+          if (tip?.to !== undefined) e.sets.forEach((s) => { if (!s.done && s.weight === tip.from) s.weight = tip.to! })
+          else e.sets.forEach((s) => { if (!s.done) s.reps += 1 })
+        })
         return (
           <section key={x.id} className="ex" {...card(x.id)} style={{ ...card(x.id).style, borderLeftColor: colorOf(x.muscle) }}>
             <div className="ex-head">
@@ -85,17 +111,24 @@ export default function Workout({ data, date, setDate, update }: Props) {
               <button className="icon" aria-label={`Edit ${x.name}`} aria-expanded={editId === x.id} onClick={() => setEditId(editId === x.id ? 0 : x.id)}><Pencil /></button>
               <button className="icon" aria-label={`Delete ${x.name}`} onClick={() => { if (!x.sets.some((s) => s.done) || confirm(`Delete ${x.name} and its sets?`)) update((d) => { d.exercises = d.exercises.filter((o) => o.id !== x.id) }) }}><Trash2 /></button>
             </div>
+            {tip && !started && ( // once you start, the sets speak for themselves
+              <div className="hint">
+                <p>{tip.text}</p>
+                {!used && !started && <button className="btn small" onClick={use}>Use</button>}
+              </div>
+            )}
+            {best.map((b) => <p key={b.set} className="best"><Trophy />{b.text}</p>)}
             {editId === x.id && <ExerciseForm name={x.name} muscle={x.muscle} hint="Changes this day only." onClose={() => setEditId(0)} onSave={(name, muscle) => {
               update((d) => { const o = d.exercises.find((e) => e.id === x.id); if (o) { Object.assign(o, { name, muscle }); addFocus(d, muscle) } })
               setEditId(0)
             }} />}
             {x.sets.map((s, i) => (
               <div key={i} className={`set ${s.done ? 'done' : ''}`}>
-                <span className="muted">{i + 1}</span>
+                {best.some((b) => b.set === i) ? <span className="best" role="img" aria-label={`Set ${i + 1}, new best`}><Trophy /></span> : <span className="muted">{i + 1}</span>}
                 {!cardio && <label><Num label={`Set ${i + 1} weight in kg`} value={s.weight} onChange={(n) => setEx(x.id, (e) => { e.sets[i].weight = n })} /><em>kg</em></label>}
                 <label><Num label={`Set ${i + 1} ${cardio ? 'minutes' : 'reps'}`} value={s.reps} onChange={(n) => setEx(x.id, (e) => { e.sets[i].reps = Math.round(n) })} /><em>{cardio ? 'min' : 'reps'}</em></label>
                 <button className="icon" aria-label={`Remove set ${i + 1}`} onClick={() => setEx(x.id, (e) => { e.sets.splice(i, 1) })}><X /></button>
-                <button className="tick" aria-label={`Set ${i + 1} done`} aria-pressed={s.done} onClick={() => setEx(x.id, (e) => { e.sets[i].done = !e.sets[i].done })}><Check /></button>
+                <button className="tick" aria-label={`Set ${i + 1} done`} aria-pressed={s.done} onClick={() => tick(x, i)}><Check /></button>
               </div>
             ))}
             <button className="btn small" onClick={() => setEx(x.id, (e) => { const l = e.sets.at(-1); e.sets.push({ reps: l?.reps ?? 10, weight: l?.weight ?? 0, done: false }) })}><Plus />Add set</button>
@@ -118,6 +151,7 @@ export default function Workout({ data, date, setDate, update }: Props) {
         <textarea rows={2} aria-label="Note" placeholder="How did it go?" value={day.note} onChange={(e) => saveDay({ note: e.target.value })} />
       </section>
 
+      {cheer && <div className="float" role="status"><span className="cheer"><Trophy />{cheer}</span></div>}
       <Picker ref={picker} data={data} focus={day.focus} onAdd={add} update={update} />
     </>
   )

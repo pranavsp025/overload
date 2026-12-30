@@ -35,6 +35,10 @@ Every push to `main` runs `.github/workflows/deploy.yml`, which builds the app a
 
 An installed app checks for a new version each time it's opened, and loads it by itself if you haven't touched anything yet. If you're in the middle of something, an Update button appears above the menu instead. The top of Settings shows the version in use, with a button to check for updates.
 
+## Suggestions and records
+
+Each exercise card compares with the last time you did it. If every set at the top weight was ticked, it suggests the next step up (5 kg for legs, 1 kg under 10 kg, otherwise 2.5 kg). If a set was missed, it suggests staying. Bodyweight exercises suggest one more rep. A ticked set that beats every earlier day (heaviest weight, most reps at a weight, or longest cardio) gets a trophy. The first time you do an exercise sets no record.
+
 ## Food calculator
 
 Type `2 eggs, 150g rice, 1 banana` in the Food tab and the calories and macros fill in. It runs in the browser, with no lookup online.
@@ -51,6 +55,7 @@ The built-in foods are the table in `src/foods.ts`. Values are approximate, per 
 | `foods` | your own foods: `name, per` (`100g` or `piece`)`, calories, protein, carbs, fat`. Missing until you add one | no table yet |
 | `hidden` | added exercises taken off the pick list, as `muscle/name`. Missing until you remove one | not needed |
 | `profile` | `sex, age, height_cm, activity`, for the calorie need calculator (Mifflin-St Jeor). Missing until filled in | no table yet |
+| `savedMeals` | named meals: `id, name, calories, protein, carbs, fat`. Missing until you save one | no table yet |
 | `settings` | `weight_kg, calorie_goal, protein_goal` | `weight_kg` is `gym.weight_kg` |
 
 A week or month export has the same keys plus `range: {from, to}`, and leaves out `foods`, `hidden` and `profile`. Importing one replaces only those dates.

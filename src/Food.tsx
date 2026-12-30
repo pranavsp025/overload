@@ -1,7 +1,7 @@
-import { GlassWater, Minus, Plus, TriangleAlert, X } from 'lucide-react'
+import { Bookmark, BookmarkCheck, GlassWater, Minus, Plus, TriangleAlert, X } from 'lucide-react'
 import { useState } from 'react'
 import { lookup, sameName, total, type CustomFood, type Item, type Macros } from './foods'
-import { ensureBody, ensureDay, estimate, exercisesOn, getDay, nextId, type Data, type Meal } from './gym'
+import { ensureBody, ensureDay, estimate, exercisesOn, getDay, nextId, weekOf, type Data, type Meal } from './gym'
 import type { Update } from './store'
 import { Field, Num, WeekStrip } from './ui'
 
@@ -21,7 +21,18 @@ export default function Food({ data, date, setDate, update }: { data: Data; date
   const sum = (k: 'protein' | 'carbs' | 'fat') => Math.round(meals.reduce((a, m) => a + m[k], 0))
   const guess = estimate(day, exercisesOn(data, date), weight_kg), burned = day.calories_burned || guess
   const left = goal - day.calories_in
-  const recent = [...new Map(data.meals.map((m) => [m.name.toLowerCase(), m])).values()].sort((a, b) => b.id - a.id).slice(0, 8)
+  const saved = data.savedMeals ?? [], isSaved = (n: string) => saved.some((s) => sameName(s.name, n))
+  const recent = [...new Map(data.meals.map((m) => [m.name.toLowerCase(), m])).values()].filter((m) => !isSaved(m.name)).sort((a, b) => b.id - a.id).slice(0, 8)
+  const [naming, setNaming] = useState<{ meal: Meal; name: string } | null>(null)
+  // average over the days of this week that have meals logged
+  const logged = weekOf(date).filter((k) => data.meals.some((m) => m.date === k))
+  const week = data.meals.filter((m) => logged.includes(m.date)), avg = (k: 'calories' | 'protein') => Math.round(week.reduce((a, m) => a + m[k], 0) / (logged.length || 1))
+  const keep = () => {
+    if (!naming?.name.trim()) return
+    const { meal: m, name } = naming
+    update((d) => { d.savedMeals = [...(d.savedMeals ?? []).filter((s) => !sameName(s.name, name)), { id: nextId(d.savedMeals ?? []), name: name.trim(), calories: m.calories, protein: m.protein, carbs: m.carbs, fat: m.fat }] })
+    setNaming(null)
+  }
 
   // calories_in on the day is always the total of its meals: that's the number DayOS stores
   const change = (fn: (d: Data) => void) => update((d) => {
@@ -49,6 +60,7 @@ export default function Food({ data, date, setDate, update }: { data: Data; date
           <div><dt>Carbs</dt><dd>{sum('carbs')} <small>g</small></dd></div>
           <div><dt>Fat</dt><dd>{sum('fat')} <small>g</small></dd></div>
         </dl>
+        {logged.length >= 2 && <p className="muted">This week, {logged.length} days logged: on average <b className="ink">{avg('calories').toLocaleString()} kcal</b> and <b className="ink">{avg('protein')} g protein</b> a day.</p>}
       </section>
 
       <section>
@@ -57,9 +69,19 @@ export default function Food({ data, date, setDate, update }: { data: Data; date
           <ul className="list">
             {meals.map((m) => (
               <li key={m.id}><div><b>{m.name}</b><p className="muted">P {m.protein} · C {m.carbs} · F {m.fat}</p></div>
-                <span className="row"><b>{m.calories}</b><button className="icon" aria-label={`Delete ${m.name}`} onClick={() => change((d) => { d.meals = d.meals.filter((o) => o.id !== m.id) })}><X /></button></span></li>
+                <span className="row"><b>{m.calories}</b>{isSaved(m.name)
+                  ? <span className="icon" role="img" aria-label={`${m.name} is a saved meal`}><BookmarkCheck /></span>
+                  : <button className="icon" aria-label={`Save ${m.name} as a meal`} onClick={() => setNaming({ meal: m, name: m.name })}><Bookmark /></button>}<button className="icon" aria-label={`Delete ${m.name}`} onClick={() => change((d) => { d.meals = d.meals.filter((o) => o.id !== m.id) })}><X /></button></span></li>
             ))}
           </ul>
+        )}
+        {naming && (
+          <div className="teach" role="group" aria-label="Save as a meal">
+            <h3>Save as a meal</h3>
+            <input aria-label="Meal name" value={naming.name} onChange={(e) => setNaming({ ...naming, name: e.target.value })} onKeyDown={(e) => { if (e.key === 'Enter') keep() }} />
+            <p className="muted">{naming.meal.calories} kcal · P {naming.meal.protein} · C {naming.meal.carbs} · F {naming.meal.fat}</p>
+            <div className="row"><button className="btn small primary" disabled={!naming.name.trim()} onClick={keep}>Save</button><button className="btn small" onClick={() => setNaming(null)}>Cancel</button></div>
+          </div>
         )}
         <form onSubmit={(e) => { e.preventDefault(); if (!known && !form.calories) return; add({ name: text, ...form }); clear() }}>
           <div className="stack">
@@ -95,6 +117,9 @@ export default function Food({ data, date, setDate, update }: { data: Data; date
           {typed && known && <button type="button" className="btn small" onClick={() => setTyped(null)}>Use calculated numbers ({sums.calories} kcal)</button>}
           <button className="btn primary wide" disabled={!known && !form.calories}><Plus />Add meal</button>
         </form>
+        {saved.length > 0 && <><p className="muted">Saved meals</p><div className="chips">{saved.map((s) => (
+          <span key={s.id} className="pair"><button onClick={() => add(s)}>{s.name} <span className="muted">{s.calories}</span></button><button aria-label={`Remove saved meal ${s.name}`} onClick={() => { if (confirm(`Remove “${s.name}” from saved meals? Meals already logged stay.`)) update((d) => { d.savedMeals = d.savedMeals?.filter((o) => o.id !== s.id) }) }}><X /></button></span>
+        ))}</div></>}
         {recent.length > 0 && <><p className="muted">Add again</p><div className="chips">{recent.map((m) => <button key={m.id} onClick={() => add(m)}>{m.name} <span className="muted">{m.calories}</span></button>)}</div></>}
       </section>
 
