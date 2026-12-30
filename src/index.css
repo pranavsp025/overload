@@ -148,3 +148,19 @@ dialog::backdrop { background: rgb(0 0 0 / .5); }
 .meal-actions { gap: 4px; } .meal-actions > b { min-width: 34px; text-align: right; }
 .stepper .num { width: 90px; text-align: center; }
 @media (max-width: 359px) { .meal-actions .icon { width: 34px; } }
+.chart .bar { fill: color-mix(in oklab, var(--mark) 38%, var(--panel)); } .chart .bar.on { fill: var(--mark); }
+.chart .goal { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 4; } .chart .goal-label { fill: var(--muted); }
+.legend { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); }
+.legend li { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { display: inline-block; flex: none; }
+.legend .key-bar { width: 10px; height: 12px; border-radius: 3px 3px 0 0; background: color-mix(in oklab, var(--mark) 38%, var(--panel)); }
+.legend .key-line { width: 16px; height: 2px; border-radius: 2px; background: var(--mark); }
+.legend .key-goal { width: 16px; border-top: 1.5px dashed var(--muted); }
+.real { display: grid; gap: 6px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.real b.big-num { font-size: 18px; }
+.week-budget { display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid var(--line); }
+.online { display: grid; gap: 8px; }
+.online .search input { flex: 1; min-width: 0; background: var(--panel); }
+.online .search .btn svg { width: 16px; height: 16px; }
+.results { max-height: 360px; overflow-y: auto; }
+.results .pick { display: grid; gap: 6px; flex: none; }

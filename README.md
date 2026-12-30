@@ -39,9 +39,16 @@ An installed app checks for a new version each time it's opened, and loads it by
 
 Each exercise card compares with the last time you did it. If every set at the top weight was ticked, it suggests the next step up (5 kg for legs, 1 kg under 10 kg, otherwise 2.5 kg). If a set was missed, it suggests staying. Bodyweight exercises suggest one more rep. A ticked set that beats every earlier day (heaviest weight, most reps at a weight, or longest cardio) gets a trophy. The first time you do an exercise sets no record.
 
+## Calories over time
+
+- **Real calorie needs** (Settings > Calories): uses the 28 days before today. It averages what you ate on logged days and fits a straight line through your weigh-ins, assuming 7,700 kcal per kg. Maintenance = average eaten − weight change per day × 7,700. It needs 14 days of food and 3 weigh-ins spread over at least 14 days. Results outside 1,000–6,000 kcal are flagged and the formula is used instead.
+- **Calorie and protein charts** (Progress): one bar per logged day, plus a 7-day average and the goal line. Ranges over 45 days show one bar per week (over 550 days, per month), each the average of its logged days.
+- **Weekly budget** (Food): the daily goal × 7. Past days with nothing logged count as the goal. The amount for the rest of the week is what's left before today, divided by the days left, today included.
+
 ## Food calculator
 
 Type `2 eggs, 150g rice, 1 banana` in the Food tab and the calories and macros fill in. It runs in the browser, with no lookup online.
+When a food isn't on the list, **Add food** can search Open Food Facts online (`src/online.ts`). It searches products sold in India first, and adds worldwide results when fewer than 5 are found. Each result shows values per 100 g and per serving, if the label gives one. Picking one fills in the numbers, which you can check before saving. The food is then saved to your own foods, so it works offline afterwards. Only the search words are sent.
 The built-in foods are the table in `src/foods.ts`. Values are approximate, per 100 g, and for cooked food unless the name says raw or dry.
 
 ## Data file

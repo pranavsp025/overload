@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import LineChart, { type Point } from './Chart'
+import LineChart, { BarChart, type Bar, type Point } from './Chart'
 import { Trophy } from 'lucide-react'
-import { addDays, colorOf, daysBetween, fmt, key, lastTrained, listKey, records, type Data, type Exercise } from './gym'
+import { addDays, colorOf, daysBetween, eaten, fmt, key, lastTrained, listKey, parse, records, weekOf, type Data, type Exercise } from './gym'
 
 const RANGES = [['1 month', 30], ['3 months', 91], ['1 year', 365], ['All', 0]] as const
 const num = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 1 })
@@ -89,6 +89,16 @@ export default function Progress({ data }: { data: Data }) {
         {weights.length ? <Trend points={inRange(weights)} from={start(weights)} to={today} unit="kg" what="Your weigh-ins" name="body weight" />
           : <p className="muted">Log your weight in Food, under Body, to see the trend.</p>}
       </section>
+
+      <section>
+        <h2>Calories eaten</h2>
+        <Intake data={data} range={range} today={today} what="calories" />
+      </section>
+
+      <section>
+        <h2>Protein eaten</h2>
+        <Intake data={data} range={range} today={today} what="protein" />
+      </section>
     </>
   )
 }
@@ -108,6 +118,65 @@ function Trend({ points, from, to, unit, what, name, best }: { points: Point[]; 
       {points.length === 1 && <p className="muted">Log it again on another day to see a trend.</p>}
       <button className="btn small" aria-expanded={list} onClick={() => setList(!list)}>{list ? 'Hide list' : 'Show as list'}</button>
       {list && <ul className="list">{[...points].reverse().map((p) => <li key={p.date}><span>{fmt(p.date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</span><b>{p.text}</b></li>)}</ul>}
+    </>
+  )
+}
+
+const nextMonth = (k: string) => { const d = parse(k); d.setMonth(d.getMonth() + 1, 1); return key(d) }
+
+/** Calories or protein per day against the goal. Long ranges show one bar per week or month: the average of its logged days. */
+function Intake({ data, range, today, what }: { data: Data; range: number; today: string; what: 'calories' | 'protein' }) {
+  const [list, setList] = useState(false)
+  const kcal = what === 'calories', unit = kcal ? 'kcal' : 'g'
+  const goal = kcal ? data.settings.calorie_goal : data.settings.protein_goal
+  const all = [...eaten(data)].filter(([k]) => k <= today).map(([k, e]) => [k, e[what]] as const)
+  if (!all.length) return <p className="muted">Log meals in Food to see this.</p>
+  const from = range ? addDays(today, 1 - range) : all[0][0]
+  const days = all.filter(([k]) => k >= from)
+  if (!days.length) return <p className="muted">Nothing logged in this time range.</p>
+
+  const amount = (v: number) => `${Math.round(v).toLocaleString()} ${unit}`
+  const versus = (v: number) => {
+    if (!goal) return ''
+    const diff = Math.round(v - goal)
+    if (kcal) return diff === 0 ? 'on goal' : `${Math.abs(diff).toLocaleString()} ${diff > 0 ? 'over' : 'under'} goal`
+    return diff >= 0 ? 'goal reached' : `${-diff} g short of goal`
+  }
+  const span = daysBetween(from, today) + 1, mode = span <= 45 ? 'day' : span <= 550 ? 'week' : 'month'
+  const bucket = (k: string) => (mode === 'day' ? k : mode === 'week' ? weekOf(k)[0] : `${k.slice(0, 8)}01`)
+  const slots: string[] = []
+  for (let k = bucket(from); k <= today; k = mode === 'day' ? addDays(k, 1) : mode === 'week' ? addDays(k, 7) : nextMonth(k)) slots.push(k)
+
+  const byDay = new Map(all)
+  const bars = slots.map((s): Bar | null => {
+    const inside = days.filter(([k]) => bucket(k) === s)
+    if (!inside.length) return null
+    const v = inside.reduce((a, [, x]) => a + x, 0) / inside.length
+    if (mode === 'day') return { value: v, text: amount(v), note: [fmt(s, { weekday: 'short', day: 'numeric', month: 'short' }), versus(v)].filter(Boolean).join(' · ') }
+    const head = mode === 'week' ? `Week of ${short(s)}` : fmt(s, { month: 'long', year: 'numeric' })
+    return { value: v, text: `${amount(v)} a day`, note: `${head} · ${inside.length} ${inside.length === 1 ? 'day' : 'days'} logged` }
+  })
+  // 7-day average of the logged days, daily view only
+  const avg = mode === 'day' ? slots.map((s) => {
+    const week = Array.from({ length: 7 }, (_, i) => byDay.get(addDays(s, -i))).filter((v) => v !== undefined)
+    return week.length ? week.reduce((a, v) => a + v, 0) / week.length : null
+  }) : undefined
+  if (avg) bars.forEach((b, i) => { if (b && avg[i] !== null) b.note += ` · 7-day average ${amount(avg[i]!)}` })
+
+  const mean = days.reduce((a, [, v]) => a + v, 0) / days.length
+  const over = days.filter(([, v]) => Math.round(v - goal) > 0).length
+  const n = (c: number) => `${c} ${c === 1 ? 'day' : 'days'}`
+  return (
+    <>
+      <p className="muted">
+        Average <b className="ink">{amount(mean)}</b> a day on {n(days.length)} logged.{' '}
+        {goal > 0 && (kcal ? <>{n(over)} over goal, {n(days.length - over)} on or under.</> : <>Goal reached on {n(days.filter(([, v]) => v >= goal).length)}.</>)}
+      </p>
+      <BarChart slots={slots} bars={bars} avg={avg} goal={goal} month={mode === 'month'}
+        legend={[mode === 'day' ? 'Each day' : mode === 'week' ? 'Each week, daily average' : 'Each month, daily average', avg && '7-day average']}
+        label={`${kcal ? 'Calories' : 'Protein'} eaten, ${mode === 'day' ? 'each day' : `average per ${mode}`}: ${days.length} logged days, average ${amount(mean)}${goal ? `, goal ${amount(goal)}` : ''}`} />
+      <button className="btn small" aria-expanded={list} onClick={() => setList(!list)}>{list ? 'Hide list' : 'Show as list'}</button>
+      {list && <ul className="list">{slots.map((s, i) => bars[i] && <li key={s}><span>{bars[i]!.note}</span><b>{bars[i]!.text}</b></li>).reverse()}</ul>}
     </>
   )
 }

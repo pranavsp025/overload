@@ -167,3 +167,30 @@ export const valid = (d: any): d is Data =>
   d && typeof d.settings?.calorie_goal === 'number' && (d.range === undefined || (typeof d.range?.from === 'string' && typeof d.range?.to === 'string')) &&
   isList(d.days, (x) => Array.isArray(x.focus)) && isList(d.exercises, (x) => typeof x.name === 'string' && Array.isArray(x.sets)) &&
   isList(d.meals, (x) => typeof x.name === 'string' && typeof x.calories === 'number') && isList(d.body, () => true)
+
+/** Calories and protein eaten on each day that has meals logged, oldest first. */
+export const eaten = (d: Data) => {
+  const out = new Map<string, { calories: number; protein: number }>()
+  for (const m of d.meals) { const e = out.get(m.date) ?? { calories: 0, protein: 0 }; e.calories += m.calories; e.protein += m.protein; out.set(m.date, e) }
+  return new Map([...out].sort(([a], [b]) => a.localeCompare(b)))
+}
+
+export const KCAL_PER_KG = 7700
+export const REAL = { days: 28, food: 14, weighIns: 3, span: 14 }
+/** What you really burn, from the last 4 weeks before today: average eaten, corrected by how fast your weight moved. Needs enough food days and weigh-ins. */
+export interface Real { foodDays: number; weighIns: number; span: number; intake?: number; perWeek?: number; kcal?: number }
+export function realNeeds(d: Data, today: string): Real {
+  const from = addDays(today, -REAL.days), until = addDays(today, -1)
+  const food = [...eaten(d)].filter(([k, e]) => k >= from && k <= until && e.calories > 0).map(([, e]) => e.calories)
+  const w = d.body.filter((b) => b.date >= from && b.date <= until && b.weight_kg >= 30).sort((a, b) => a.date.localeCompare(b.date))
+  const span = w.length > 1 ? daysBetween(w[0].date, w.at(-1)!.date) : 0
+  const out: Real = { foodDays: food.length, weighIns: w.length, span }
+  if (food.length < REAL.food || w.length < REAL.weighIns || span < REAL.span) return out
+  // least-squares slope of weight over time, in kg a day
+  const xs = w.map((b) => daysBetween(from, b.date)), mx = xs.reduce((a, v) => a + v, 0) / xs.length, my = w.reduce((a, b) => a + b.weight_kg, 0) / w.length
+  const slope = xs.reduce((a, x, i) => a + (x - mx) * (w[i].weight_kg - my), 0) / xs.reduce((a, x) => a + (x - mx) ** 2, 0)
+  out.intake = Math.round(food.reduce((a, v) => a + v, 0) / food.length)
+  out.perWeek = Math.round(slope * 7 * 100) / 100
+  out.kcal = Math.round((out.intake - slope * KCAL_PER_KG) / 10) * 10
+  return out
+}

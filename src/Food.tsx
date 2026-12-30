@@ -1,7 +1,8 @@
-import { Bookmark, BookmarkCheck, GlassWater, Minus, Plus, TriangleAlert, X } from 'lucide-react'
-import { useState } from 'react'
+import { Bookmark, BookmarkCheck, GlassWater, Minus, Plus, Search, TriangleAlert, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { lookup, sameName, total, type CustomFood, type Item, type Macros } from './foods'
-import { ensureBody, ensureDay, estimate, exercisesOn, getDay, nextId, weekOf, type Data, type Meal } from './gym'
+import { ensureBody, ensureDay, estimate, exercisesOn, getDay, key, nextId, weekOf, type Data, type Meal } from './gym'
+import { searchFoods, type Product } from './online'
 import type { Update } from './store'
 import { Field, Num, WeekStrip } from './ui'
 
@@ -76,6 +77,7 @@ export default function Food({ data, date, setDate, update }: { data: Data; date
           <div><dt>Carbs</dt><dd>{sum('carbs')} <small>g</small></dd></div>
           <div><dt>Fat</dt><dd>{sum('fat')} <small>g</small></dd></div>
         </dl>
+        {goal > 0 && logged.length > 0 && <Budget data={data} date={date} goal={goal} />}
         {logged.length >= 2 && <p className="muted">This week, {logged.length} days logged: on average <b className="ink">{avg('calories').toLocaleString()} kcal</b> and <b className="ink">{avg('protein')} g protein</b> a day.</p>}
       </section>
 
@@ -188,6 +190,7 @@ function Teach({ item, onSave, onClose }: { item: Item; onSave: (f: CustomFood) 
     // inside the meal form, so Enter must save the food and not the meal
     <div className="teach" role="group" aria-label={`Numbers for ${item.query}`} onKeyDown={(e) => { if (e.key === 'Enter' && e.target instanceof HTMLInputElement) { e.preventDefault(); save() } }}>
       <h3>Numbers for “{old?.name ?? item.query}”</h3>
+      <Online query={item.query} onPick={(macros, by) => { setM(macros); setPer(by) }} />
       <div className="chips">
         <button type="button" aria-pressed={per === '100g'} onClick={() => setPer('100g')}>Per 100 g</button>
         <button type="button" aria-pressed={per === 'piece'} onClick={() => setPer('piece')}>Per piece or serving</button>
@@ -196,6 +199,101 @@ function Teach({ item, onSave, onClose }: { item: Item; onSave: (f: CustomFood) 
         {KEYS.map((k) => <Field key={k} label={k === 'calories' ? 'kcal' : `${k[0].toUpperCase()}${k.slice(1)} g`}><Num label={`Food ${k}`} value={m[k]} onChange={(n) => setM({ ...m, [k]: n })} /></Field>)}
       </div>
       <div className="row"><button type="button" className="btn small primary" disabled={!m.calories} onClick={save}>Save food</button><button type="button" className="btn small" onClick={onClose}>Cancel</button></div>
+    </div>
+  )
+}
+
+const line = (m: Macros) => `${m.calories} kcal · P ${m.protein} · C ${m.carbs} · F ${m.fat}`
+
+/** Looks a food up on Open Food Facts, products sold in India first, and fills in the numbers from the one you pick. */
+function Online({ query, onPick }: { query: string; onPick: (m: Macros, per: CustomFood['per']) => void }) {
+  const [q, setQ] = useState(query)
+  const [state, setState] = useState<{ busy?: boolean; error?: string; list?: Product[] }>({})
+  const [picked, setPicked] = useState<{ name: string; by: string } | null>(null)
+  const stop = useRef<AbortController | null>(null)
+  useEffect(() => () => stop.current?.abort(), [])
+  const run = async () => {
+    if (!q.trim()) return
+    if (!navigator.onLine) return setState({ error: "You're offline. Searching needs the internet." })
+    stop.current?.abort()
+    const ctl = (stop.current = new AbortController())
+    setState({ busy: true }); setPicked(null)
+    try { setState({ list: await searchFoods(q, ctl.signal) }) } catch (e) {
+      if (ctl.signal.aborted) return
+      setState({ error: e instanceof TypeError ? "Couldn't reach Open Food Facts. Check the connection and try again." : (e as Error).message })
+    }
+  }
+  const use = (p: Product, by: CustomFood['per']) => {
+    onPick(by === '100g' ? p.per100 : p.serving!.macros, by)
+    setPicked({ name: p.brand && !p.name.toLowerCase().includes(p.brand.split(',')[0].toLowerCase()) ? `${p.brand.split(',')[0]} ${p.name}` : p.name, by: by === '100g' ? 'per 100 g' : `per serving (${p.serving!.label})` })
+  }
+  return (
+    <div className="online">
+      <div className="row search">
+        <input aria-label="Search online for" value={q} onChange={(e) => setQ(e.target.value)} enterKeyHint="search"
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); run() } }} />
+        <button type="button" className="btn small" aria-label="Search online" disabled={state.busy || !q.trim()} onClick={run}><Search />Search</button>
+      </div>
+      {state.busy && <p className="muted" role="status">Searching Open Food Facts…</p>}
+      {state.error && <p className="warn" role="status"><TriangleAlert />{state.error}</p>}
+      {picked ? <p className="muted" role="status">Using {picked.name}, {picked.by}. Check the numbers below, then save. <button type="button" className="link" onClick={() => setPicked(null)}>Pick another</button></p>
+        : state.list && (state.list.length ? (
+          <ul className="list results" aria-label="Online results">
+            {state.list.map((p) => (
+              <li key={p.id}>
+                <div>
+                  <b>{p.name}</b>{(p.brand || p.size) && <p className="muted">{[p.brand, p.size].filter(Boolean).join(' · ')}</p>}
+                  <p className="muted">100 g: {line(p.per100)}</p>
+                  {p.serving && <p className="muted">Serving, {p.serving.label}: {line(p.serving.macros)}</p>}
+                </div>
+                <span className="pick">
+                  <button type="button" className="btn small" aria-label={`Use ${p.name} per 100 g`} onClick={() => use(p, '100g')}>100 g</button>
+                  {p.serving && <button type="button" className="btn small" aria-label={`Use ${p.name} per serving`} onClick={() => use(p, 'piece')}>Serving</button>}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : <p className="muted" role="status">Nothing found. Try the brand too, like “amul paneer”, or type the numbers from the label.</p>)}
+      {!state.list && !state.busy && !state.error && <p className="muted">Best for packaged foods. Only the search words are sent to Open Food Facts.</p>}
+    </div>
+  )
+}
+
+/**
+ * The week's calories as one allowance: the daily goal × 7. Going over one day leaves less for the rest of the week.
+ * Days with nothing logged count as the goal, so a forgotten day doesn't look like a free one.
+ */
+function Budget({ data, date, goal }: { data: Data; date: string; goal: number }) {
+  const today = key(new Date()), week = weekOf(date), budget = goal * 7
+  if (week[0] > today) return null
+  const logged = (k: string) => data.meals.some((m) => m.date === k)
+  const count = (k: string) => (logged(k) ? getDay(data, k).calories_in : goal)
+  const kcal = (n: number) => Math.round(n).toLocaleString()
+  const now = week.includes(today)
+  const past = week.filter((k) => k < today), missed = past.filter((k) => !logged(k)).length
+  const used = past.reduce((a, k) => a + count(k), 0) + (now ? getDay(data, today).calories_in : 0)
+  const meter = <div className="meter" role="img" aria-label={`${kcal(used)} of ${kcal(budget)} kcal used this week`}><i style={{ width: `${Math.min(100, (used / budget) * 100)}%` }} /></div>
+  const gap = missed > 0 && <p className="muted">{missed === 1 ? '1 day' : `${missed} days`} with nothing logged {missed === 1 ? 'counts' : 'count'} as your goal.</p>
+
+  if (!now) {
+    const diff = Math.round(used - budget)
+    return (
+      <div className="week-budget">
+        <p>Week budget: <b>{kcal(used)}</b> <span className="muted">of {kcal(budget)} kcal, {diff === 0 ? 'right on budget' : `${kcal(Math.abs(diff))} ${diff > 0 ? 'over' : 'under'}`}.</span></p>
+        {meter}{gap}
+      </div>
+    )
+  }
+  const rest = week.length - past.length, aim = Math.round((budget - used + getDay(data, today).calories_in) / rest)
+  return (
+    <div className="week-budget">
+      <p>Week budget: <b>{kcal(used)}</b> <span className="muted">of {kcal(budget)} kcal used.</span></p>
+      {meter}
+      {aim <= 0 ? <p className="warn">This week's budget is used up. Start fresh on Monday rather than skipping meals.</p>
+        : rest === 1 ? <p className="muted">Today is the last day: <b className="ink">{kcal(aim)} kcal</b> fits the budget.</p>
+        : <p className="muted">To stay on budget, aim for about <b className="ink">{kcal(aim)} kcal a day</b> for the rest of the week, today included.</p>}
+      {aim > 0 && aim < goal - 500 && <p className="warn">That's a big cut. It's fine to just eat your normal goal and end the week a little over.</p>}
+      {gap}
     </div>
   )
 }
