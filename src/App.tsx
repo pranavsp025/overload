@@ -34,14 +34,14 @@ export default function App() {
   return (
     <>
       <TabBar items={TABS} current={tab} onPick={go} />
-      {(fresh.ready || (fresh.note && tab !== 'settings')) && (
+      {(fresh.ready || fresh.note) && (
         <div className="float" role="status">
           {fresh.note && <span>{fresh.note}</span>}
           {fresh.ready && <button className="btn small primary" disabled={fresh.busy} onClick={fresh.refresh}><RefreshCw className={fresh.busy ? 'spin' : ''} />Update to the new version</button>}
         </div>
       )}
       <main>
-        {status === 'offline' && <div className="notice" role="status">{LOCAL ? "Couldn't save in this browser. Its storage may be full or blocked. Export your data from Settings before closing." : "Can't reach the data file. Your changes are kept on this device and will save when it's back."}</div>}
+        {status === 'offline' && <div className="notice" role="status">{LOCAL ? "Couldn't save in this browser. Its storage may be full or blocked. Export your data from Settings > Backup before closing." : "Can't reach the data file. Your changes are kept on this device and will save when it's back."}</div>}
         {status === 'conflict' && (
           <div className="notice" role="alert">
             <p>Your log was changed somewhere else, and there are changes here that aren't saved. Keeping one discards the other.</p>

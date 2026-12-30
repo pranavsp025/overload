@@ -1,4 +1,5 @@
 import { RefreshCw } from 'lucide-react'
+import { useState, type KeyboardEvent } from 'react'
 import Backup from './Backup'
 import type { Data } from './gym'
 import Needs from './Needs'
@@ -9,19 +10,48 @@ import type { useUpdate } from './useUpdate'
 
 declare const __BUILD__: string
 
+const PAGES = [
+  { id: 'calories', label: 'Calories' },
+  { id: 'backup', label: 'Backup' },
+  ...(LOCAL ? [{ id: 'sync', label: 'Sync' }] : []),
+]
+const OPEN = 'overload.settings' // the open tab, so checking for updates comes back to it
+
 export default function Settings({ data, update, sync, fresh }: { data: Data; update: Update; sync: Sync; fresh: ReturnType<typeof useUpdate> }) {
+  const [page, setPage] = useState(() => PAGES.find((p) => p.id === sessionStorage.getItem(OPEN))?.id ?? PAGES[0].id)
+  const go = (id: string) => { setPage(id); sessionStorage.setItem(OPEN, id); scrollTo(0, 0) }
+  const onKey = (e: KeyboardEvent<HTMLElement>) => {
+    const by = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+    if (!by) return
+    e.preventDefault()
+    const i = (PAGES.findIndex((p) => p.id === page) + by + PAGES.length) % PAGES.length
+    go(PAGES[i].id)
+    ;(e.currentTarget.children[i] as HTMLElement).focus()
+  }
+  const alert = sync.state === 'error' || sync.state === 'conflict'
   return (
     <>
-      <header className="top"><h1>Settings</h1></header>
-      <Needs data={data} update={update} />
-      <Backup data={data} update={update} synced={sync.state !== 'off'} />
-      {LOCAL && <SyncPanel sync={sync} />}
-      <section>
-        <h2>App version</h2>
-        <p className="muted version">{__BUILD__}</p>
-        <button className="btn wide" disabled={fresh.busy} onClick={fresh.refresh}><RefreshCw className={fresh.busy ? 'spin' : ''} />{fresh.busy ? 'Checking…' : 'Check for updates'}</button>
-        {fresh.note && <p role="status">{fresh.note}</p>}
-      </section>
+      <header className="top">
+        <div className="top-row">
+          <h1>Settings</h1>
+          <div className="about">
+            <span className="muted version">Version {__BUILD__}</span>
+            <button disabled={fresh.busy} onClick={fresh.refresh}><RefreshCw className={fresh.busy ? 'spin' : ''} />{fresh.busy ? 'Checking…' : 'Check for updates'}</button>
+          </div>
+        </div>
+        <div className="segments" role="tablist" aria-label="Settings" onKeyDown={onKey}>
+          {PAGES.map((p) => (
+            <button key={p.id} id={`tab-${p.id}`} role="tab" aria-selected={page === p.id} aria-controls="settings-page" tabIndex={page === p.id ? 0 : -1} onClick={() => go(p.id)}>
+              {p.label}{p.id === 'sync' && alert && <i role="img" aria-label="needs attention" />}
+            </button>
+          ))}
+        </div>
+      </header>
+      <div className="page" id="settings-page" role="tabpanel" aria-labelledby={`tab-${page}`}>
+        {page === 'calories' && <Needs data={data} update={update} />}
+        {page === 'backup' && <Backup data={data} update={update} synced={sync.state !== 'off'} />}
+        {page === 'sync' && <SyncPanel sync={sync} />}
+      </div>
     </>
   )
 }

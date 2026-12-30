@@ -5,7 +5,7 @@ Gym and calorie tracker. No database. It runs in two ways:
 - **On your computer** (`npm run dev`): the log is saved in `data/gym-data.json`.
 - **Hosted on GitHub Pages**: the log is saved in the browser you use, and the app works offline once opened. Turn on sync to share one log between devices.
 
-Move a log between the two with Export and Import in Settings. Both use the same JSON format.
+Move a log between the two with Export and Import in Settings > Backup. Both use the same JSON format.
 
 ```sh
 npm install
@@ -22,7 +22,7 @@ The hosted app can keep the log as `gym-data.json` in a **private** repo, so eve
 
 1. Create a private repo named `overload-data`.
 2. Create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) with access to only that repo, and the permission Contents: Read and write.
-3. On each device: Settings > Sync between devices, paste the token, Connect.
+3. On each device: Settings > Sync, paste the token, Connect.
 
 It syncs a few seconds after an edit and when the app is opened. Each sync is a commit, so older versions are in the repo's history. If two devices change the log before syncing, the app asks which to keep; it doesn't merge them.
 The token is stored in the browser, where other sites on the same `github.io` address could read it. Never give it access to other repos.
@@ -33,7 +33,7 @@ Every push to `main` runs `.github/workflows/deploy.yml`, which builds the app a
 
 ## New versions
 
-An installed app checks for a new version each time it's opened, and loads it by itself if you haven't touched anything yet. If you're in the middle of something, an Update button appears above the menu instead. Settings shows the version in use and has Check for updates.
+An installed app checks for a new version each time it's opened, and loads it by itself if you haven't touched anything yet. If you're in the middle of something, an Update button appears above the menu instead. The top of Settings shows the version in use, with a button to check for updates.
 
 ## Food calculator
 

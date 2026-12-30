@@ -72,7 +72,7 @@ self.addEventListener('fetch', (e) => {
 export default defineConfig({
   base: './', // works under github.io/<repo>/
   // shown in Settings, so you can tell which version a device has
-  define: { __BUILD__: JSON.stringify(`${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC, ${process.env.GITHUB_SHA?.slice(0, 7) ?? 'local'}`) },
+  define: { __BUILD__: JSON.stringify(process.env.GITHUB_SHA?.slice(0, 7) ?? 'local') },
   plugins: [react(), fileStore, offline],
   server: { port: 5180, strictPort: true, watch: { ignored: ['**/data/**'] } },
 })
