@@ -1,8 +1,10 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
+import Backup from './Backup'
 import { addDays, colorOf, exercisesOn, fmt, getDay, key, volume, weekOf, type Data } from './gym'
+import type { Update } from './store'
 
-export default function Month({ data, date, onPick }: { data: Data; date: string; onPick: (k: string) => void }) {
+export default function Month({ data, update, date, onPick }: { data: Data; update: Update; date: string; onPick: (k: string) => void }) {
   const [month, setMonth] = useState(date.slice(0, 7))
   const first = month + '-01', today = key(new Date())
   const shift = (n: number) => setMonth(addDays(first, n > 0 ? 31 : -1).slice(0, 7))
@@ -51,6 +53,7 @@ export default function Month({ data, date, onPick }: { data: Data; date: string
           </ul>
         )}
       </section>
+      <Backup data={data} update={update} />
     </>
   )
 }

@@ -1,6 +1,11 @@
 # Overload
 
-Gym and calorie tracker. No database: everything lives in `data/gym-data.json`.
+Gym and calorie tracker. No database. It runs in two ways:
+
+- **On your computer** (`npm run dev`): the log is saved in `data/gym-data.json`.
+- **Hosted on GitHub Pages**: the log is saved in the browser you use, and the app works offline once opened. Each device has its own log.
+
+Move a log between the two with Export and Import at the bottom of the Month tab. Both use the same JSON format.
 
 ```sh
 npm install
@@ -8,8 +13,12 @@ npm run dev     # http://localhost:5180, this computer only
 npm run phone   # also reachable from your phone on the same Wi-Fi (Vite prints the address)
 ```
 
-The app needs one of these running, because the Vite server is what writes the file. A static build can't save.
+One of these has to be running to save to the file.
 `npm run phone` has no login: anyone on the same network can open and edit the data.
+
+## Deploy
+
+Every push to `main` runs `.github/workflows/deploy.yml`, which builds the app and publishes it. In the repo's Settings > Pages, Source must be **GitHub Actions**. `data/` is in `.gitignore`, so the log is never uploaded.
 
 ## Food calculator
 

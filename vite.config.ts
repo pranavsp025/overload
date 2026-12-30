@@ -1,16 +1,12 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { dirname, resolve } from 'node:path'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
+import { EMPTY } from './src/empty.ts'
 
 const FILE = resolve(import.meta.dirname, process.env.GYM_DATA || 'data/gym-data.json')
-const EMPTY = {
-  app: 'overload', version: 1, rev: 0,
-  settings: { weight_kg: 70, calorie_goal: 2200, protein_goal: 120 },
-  days: [], exercises: [], meals: [], body: [],
-}
-
 const write = (data: unknown) => {
   mkdirSync(dirname(FILE), { recursive: true })
   writeFileSync(FILE + '.tmp', JSON.stringify(data, null, 2) + '\n')
@@ -49,7 +45,32 @@ const fileStore: Plugin = {
   configureServer: (s) => { s.middlewares.use('/data', handle) },
 }
 
+/** Writes sw.js, which keeps a copy of every built file so the hosted app opens offline. */
+const offline: Plugin = {
+  name: 'offline',
+  apply: 'build',
+  generateBundle(_, bundle) {
+    const files = ['./', ...readdirSync('public'), ...Object.keys(bundle).filter((f) => f !== 'index.html')]
+    const hash = createHash('sha256').update(files.join())
+    for (const f of readdirSync('public')) hash.update(readFileSync('public/' + f))
+    hash.update(readFileSync('index.html'))
+    // other sites on the same github.io address share these caches, so only touch our own
+    this.emitFile({ type: 'asset', fileName: 'sw.js', source: `const CACHE = 'overload-${hash.digest('hex').slice(0, 12)}'
+const FILES = ${JSON.stringify(files)}
+self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())))
+self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('overload-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())))
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET' || !e.request.url.startsWith(self.registration.scope)) return
+  const saved = () => caches.open(CACHE).then((c) => c.match(e.request.mode === 'navigate' ? './' : e.request))
+  // page: newest version when online. Everything else: saved copy first.
+  e.respondWith(e.request.mode === 'navigate' ? fetch(e.request).catch(saved) : saved().then((r) => r || fetch(e.request)))
+})
+` })
+  },
+}
+
 export default defineConfig({
-  plugins: [react(), fileStore],
+  base: './', // works under github.io/<repo>/
+  plugins: [react(), fileStore, offline],
   server: { port: 5180, strictPort: true, watch: { ignored: ['**/data/**'] } },
 })

@@ -1,7 +1,7 @@
 import { CalendarDays, Dumbbell, Utensils } from 'lucide-react'
 import { useState } from 'react'
 import { key } from './gym'
-import { useData } from './store'
+import { LOCAL, useData } from './store'
 import Food from './Food'
 import Month from './Month'
 import Workout from './Workout'
@@ -27,21 +27,21 @@ export default function App() {
   return (
     <>
       <nav className="tabs">
-        <strong className="brand"><img src="/icon.svg" alt="" />Overload</strong>
+        <strong className="brand"><img src={import.meta.env.BASE_URL + 'icon.svg'} alt="" />Overload</strong>
         {TABS.map((t) => (
           <button key={t.id} aria-current={tab === t.id ? 'page' : undefined} onClick={() => go(t.id)}><t.icon /><span>{t.label}</span></button>
         ))}
       </nav>
       <main>
-        {status === 'offline' && <div className="notice" role="status">Can't reach the data file. Your changes are kept on this device and will save when it's back.</div>}
+        {status === 'offline' && <div className="notice" role="status">{LOCAL ? "Couldn't save in this browser. Its storage may be full or blocked. Export your data from the Month tab before closing." : "Can't reach the data file. Your changes are kept on this device and will save when it's back."}</div>}
         {status === 'conflict' && (
           <div className="notice" role="alert">
-            <p>The data file was changed somewhere else, and this device has changes that aren't saved. Keeping one discards the other.</p>
-            <div className="row"><button className="btn small" onClick={() => resolve('mine')}>Keep this device's</button><button className="btn small" onClick={() => resolve('file')}>Use the file</button></div>
+            <p>Your log was changed somewhere else, and there are changes here that aren't saved. Keeping one discards the other.</p>
+            <div className="row"><button className="btn small" onClick={() => resolve('mine')}>Keep what's here</button><button className="btn small" onClick={() => resolve('file')}>Use the other version</button></div>
           </div>
         )}
         {tab === 'workout' && <Workout key={date} data={data} date={date} setDate={setDate} update={update} />}
-        {tab === 'month' && <Month data={data} date={date} onPick={(k) => { setDate(k); go('workout') }} />}
+        {tab === 'month' && <Month data={data} update={update} date={date} onPick={(k) => { setDate(k); go('workout') }} />}
         {tab === 'food' && <Food key={date} data={data} date={date} setDate={setDate} update={update} />}
       </main>
     </>

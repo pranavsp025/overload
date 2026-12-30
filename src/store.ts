@@ -1,16 +1,38 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { EMPTY } from './empty'
 import type { Data } from './gym'
 
 export type Status = 'loading' | 'saved' | 'saving' | 'offline' | 'conflict' | 'error'
 export type Update = (fn: (d: Data) => void) => void
 const PENDING = 'overload.pending' // edits that haven't reached the file yet
 
+/** The built site has no server to write the file, so it keeps the log in this browser. `npm run dev` uses the file. */
+export const LOCAL = import.meta.env.PROD
+const STORE = 'overload.data'
+
 const load = async (): Promise<Data> => {
+  if (LOCAL) return JSON.parse(localStorage.getItem(STORE) ?? 'null') ?? structuredClone(EMPTY)
   const r = await fetch('/data')
   const j = await r.json()
   if (!r.ok) throw new Error(j.error)
   return j
 }
+
+/** Returns the new rev, or null if something else saved first. */
+const save = async (d: Data): Promise<number | null> => {
+  if (LOCAL) {
+    const rev = JSON.parse(localStorage.getItem(STORE) ?? 'null')?.rev ?? 0
+    if (d.rev !== rev) return null
+    localStorage.setItem(STORE, JSON.stringify({ ...d, rev: rev + 1 }))
+    return rev + 1
+  }
+  const r = await fetch('/data', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) })
+  const j = await r.json()
+  if (r.status === 409) return null
+  if (!r.ok) throw new Error(j.error)
+  return j.rev
+}
+const keepPending = (d: Data) => { if (!LOCAL) localStorage.setItem(PENDING, JSON.stringify(d)) }
 
 export function useData() {
   const [data, setData] = useState<Data | null>(null)
@@ -27,12 +49,10 @@ export function useData() {
     dirty.current = false
     setStatus('saving')
     try {
-      const r = await fetch('/data', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cur.current) })
-      const j = await r.json()
-      if (r.status === 409) { dirty.current = true; conflict.current = true; setStatus('conflict'); return }
-      if (!r.ok) throw new Error(j.error)
-      show({ ...cur.current, rev: j.rev })
-      if (dirty.current) localStorage.setItem(PENDING, JSON.stringify(cur.current))
+      const rev = await save(cur.current)
+      if (rev === null) { dirty.current = true; conflict.current = true; setStatus('conflict'); return }
+      show({ ...cur.current, rev })
+      if (dirty.current) keepPending(cur.current)
       else { localStorage.removeItem(PENDING); setStatus('saved') }
     } catch {
       dirty.current = true
@@ -48,7 +68,7 @@ export function useData() {
     fn(next)
     show(next)
     dirty.current = true
-    localStorage.setItem(PENDING, JSON.stringify(next))
+    keepPending(next)
     clearTimeout(timer.current)
     timer.current = setTimeout(flush, 400)
   }, [flush])
