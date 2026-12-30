@@ -1,0 +1,49 @@
+import { CalendarDays, Dumbbell, Utensils } from 'lucide-react'
+import { useState } from 'react'
+import { key } from './gym'
+import { useData } from './store'
+import Food from './Food'
+import Month from './Month'
+import Workout from './Workout'
+
+const TABS = [
+  { id: 'workout', label: 'Workout', icon: Dumbbell },
+  { id: 'month', label: 'Month', icon: CalendarDays },
+  { id: 'food', label: 'Food', icon: Utensils },
+] as const
+type Tab = (typeof TABS)[number]['id']
+
+export default function App() {
+  const { data, status, error, update, resolve, refresh } = useData()
+  const [tab, setTab] = useState<Tab>(() => TABS.find((t) => t.id === location.hash.slice(1))?.id ?? 'workout')
+  const [date, setDate] = useState(() => key(new Date()))
+  const go = (t: Tab) => { setTab(t); history.replaceState(null, '', '#' + t); window.scrollTo(0, 0) }
+
+  if (!data) return (
+    <main className="center">
+      {status === 'error' ? <><h1>Couldn't read your data</h1><p className="muted">{error}</p><button className="btn primary" onClick={refresh}>Try again</button></> : <p className="muted">Loading…</p>}
+    </main>
+  )
+  return (
+    <>
+      <nav className="tabs">
+        <strong className="brand"><img src="/icon.svg" alt="" />Overload</strong>
+        {TABS.map((t) => (
+          <button key={t.id} aria-current={tab === t.id ? 'page' : undefined} onClick={() => go(t.id)}><t.icon /><span>{t.label}</span></button>
+        ))}
+      </nav>
+      <main>
+        {status === 'offline' && <div className="notice" role="status">Can't reach the data file. Your changes are kept on this device and will save when it's back.</div>}
+        {status === 'conflict' && (
+          <div className="notice" role="alert">
+            <p>The data file was changed somewhere else, and this device has changes that aren't saved. Keeping one discards the other.</p>
+            <div className="row"><button className="btn small" onClick={() => resolve('mine')}>Keep this device's</button><button className="btn small" onClick={() => resolve('file')}>Use the file</button></div>
+          </div>
+        )}
+        {tab === 'workout' && <Workout key={date} data={data} date={date} setDate={setDate} update={update} />}
+        {tab === 'month' && <Month data={data} date={date} onPick={(k) => { setDate(k); go('workout') }} />}
+        {tab === 'food' && <Food key={date} data={data} date={date} setDate={setDate} update={update} />}
+      </main>
+    </>
+  )
+}
