@@ -25,7 +25,7 @@ export function useReorder(ids: number[], onMove: (ids: number[]) => void) {
   const tick = () => {
     const s = start.current
     if (!s) return
-    const up = 80 - s.clientY, down = s.clientY - (innerHeight - 140) // clear of the tab bar
+    const up = 130 - s.clientY, down = s.clientY - (innerHeight - 80)
     if (up > 0) scrollBy(0, -Math.min(16, up / 4))
     else if (down > 0) scrollBy(0, Math.min(16, down / 4))
     setDrag(place())

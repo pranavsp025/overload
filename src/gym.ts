@@ -9,12 +9,14 @@ export interface Meal { id: number; date: string; name: string; calories: number
 export interface Body { date: string; weight_kg: number; water_ml: number }
 /** For working out daily calories. 0 or '' means not filled in. */
 export interface Profile { sex: '' | 'male' | 'female'; age: number; height_cm: number; activity: number }
+export interface Range { from: string; to: string }
 export interface Data {
   app: string; version: number; rev: number
   settings: { weight_kg: number; calorie_goal: number; protein_goal: number }
   days: GymDay[]; exercises: Exercise[]; meals: Meal[]; body: Body[]
   hidden?: string[] // exercises the user took off the pick list, as listKey()
   profile?: Profile
+  range?: Range // only in week and month export files
   foods?: CustomFood[] // added by the user; missing in files from before the food calculator
 }
 
@@ -84,9 +86,26 @@ export const estimate = (day: GymDay, list: Exercise[], kg: number) => {
   return Math.round((total * kg) / 60 + day.steps * 0.0005 * kg)
 }
 
+/** The part of the log between two dates, for a week or month export. */
+export const slice = (d: Data, range: Range): Data => {
+  const cut = <T extends { date: string }>(l: T[]) => l.filter((x) => x.date >= range.from && x.date <= range.to)
+  return { app: d.app, version: d.version, rev: 0, range, settings: d.settings, days: cut(d.days), exercises: cut(d.exercises), meals: cut(d.meals), body: cut(d.body) }
+}
+/** Swap those dates in the log for the ones in a week or month export. Goals and every other date stay. */
+export const mergeRange = (d: Data, part: Data, range: Range) => {
+  const swap = <T extends { date: string }>(mine: T[], theirs: T[]) => [...mine.filter((x) => x.date < range.from || x.date > range.to), ...theirs]
+  const fresh = <T extends { id: number; date: string }>(mine: T[], theirs: T[]) => { const n = nextId(mine); return swap(mine, theirs.map((x, i) => ({ ...x, id: n + i }))) }
+  const byDate = (a: { date: string }, b: { date: string }) => a.date.localeCompare(b.date)
+  const p = slice(part, range)
+  d.days = swap(d.days, p.days).sort(byDate)
+  d.body = swap(d.body, p.body).sort(byDate)
+  d.exercises = fresh(d.exercises, p.exercises)
+  d.meals = fresh(d.meals, p.meals)
+}
+
 /** Is this a log we can open? Checked before importing or syncing one in. */
 const isList = (v: unknown, ok: (x: any) => boolean) => Array.isArray(v) && v.every((x) => x && typeof x.date === 'string' && ok(x))
 export const valid = (d: any): d is Data =>
-  d && typeof d.settings?.calorie_goal === 'number' &&
+  d && typeof d.settings?.calorie_goal === 'number' && (d.range === undefined || (typeof d.range?.from === 'string' && typeof d.range?.to === 'string')) &&
   isList(d.days, (x) => Array.isArray(x.focus)) && isList(d.exercises, (x) => typeof x.name === 'string' && Array.isArray(x.sets)) &&
   isList(d.meals, (x) => typeof x.name === 'string' && typeof x.calories === 'number') && isList(d.body, () => true)

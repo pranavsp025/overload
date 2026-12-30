@@ -5,7 +5,7 @@ Gym and calorie tracker. No database. It runs in two ways:
 - **On your computer** (`npm run dev`): the log is saved in `data/gym-data.json`.
 - **Hosted on GitHub Pages**: the log is saved in the browser you use, and the app works offline once opened. Turn on sync to share one log between devices.
 
-Move a log between the two with Export and Import at the bottom of the Month tab. Both use the same JSON format.
+Move a log between the two with Export and Import in Settings. Both use the same JSON format.
 
 ```sh
 npm install
@@ -22,7 +22,7 @@ The hosted app can keep the log as `gym-data.json` in a **private** repo, so eve
 
 1. Create a private repo named `overload-data`.
 2. Create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) with access to only that repo, and the permission Contents: Read and write.
-3. On each device: Month > Sync between devices, paste the token, Connect.
+3. On each device: Settings > Sync between devices, paste the token, Connect.
 
 It syncs a few seconds after an edit and when the app is opened. Each sync is a commit, so older versions are in the repo's history. If two devices change the log before syncing, the app asks which to keep; it doesn't merge them.
 The token is stored in the browser, where other sites on the same `github.io` address could read it. Never give it access to other repos.
@@ -30,6 +30,10 @@ The token is stored in the browser, where other sites on the same `github.io` ad
 ## Deploy
 
 Every push to `main` runs `.github/workflows/deploy.yml`, which builds the app and publishes it. In the repo's Settings > Pages, Source must be **GitHub Actions**. `data/` is in `.gitignore`, so the log is never uploaded.
+
+## New versions
+
+An installed app checks for a new version each time it's opened, and loads it by itself if you haven't touched anything yet. The refresh button at the top does it at any time. Settings shows the version in use.
 
 ## Food calculator
 
@@ -48,6 +52,8 @@ The built-in foods are the table in `src/foods.ts`. Values are approximate, per 
 | `hidden` | added exercises taken off the pick list, as `muscle/name`. Missing until you remove one | not needed |
 | `profile` | `sex, age, height_cm, activity`, for the calorie need calculator (Mifflin-St Jeor). Missing until filled in | no table yet |
 | `settings` | `weight_kg, calorie_goal, protein_goal` | `weight_kg` is `gym.weight_kg` |
+
+A week or month export has the same keys plus `range: {from, to}`, and leaves out `foods`, `hidden` and `profile`. Importing one replaces only those dates.
 
 For the DayOS import:
 

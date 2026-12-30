@@ -5,7 +5,7 @@ import './index.css'
 import App from './App'
 
 if (import.meta.env.PROD) {
-  navigator.serviceWorker?.register('./sw.js') // opens without internet
+  navigator.serviceWorker?.register('./sw.js', { updateViaCache: 'none' }) // opens without internet
   navigator.storage?.persist?.() // ask the browser not to clear the log when space runs low
 }
 

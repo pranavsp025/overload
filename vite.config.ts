@@ -62,8 +62,8 @@ self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || !e.request.url.startsWith(self.registration.scope)) return
   const saved = () => caches.open(CACHE).then((c) => c.match(e.request.mode === 'navigate' ? './' : e.request))
-  // page: newest version when online. Everything else: saved copy first.
-  e.respondWith(e.request.mode === 'navigate' ? fetch(e.request).catch(saved) : saved().then((r) => r || fetch(e.request)))
+  // saved copy first, so the page and its files are always from the same version. useUpdate.ts brings in new ones.
+  e.respondWith(saved().then((r) => r || fetch(e.request)))
 })
 ` })
   },
@@ -71,6 +71,8 @@ self.addEventListener('fetch', (e) => {
 
 export default defineConfig({
   base: './', // works under github.io/<repo>/
+  // shown in Settings, so you can tell which version a device has
+  define: { __BUILD__: JSON.stringify(`${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC, ${process.env.GITHUB_SHA?.slice(0, 7) ?? 'local'}`) },
   plugins: [react(), fileStore, offline],
   server: { port: 5180, strictPort: true, watch: { ignored: ['**/data/**'] } },
 })

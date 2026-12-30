@@ -18,7 +18,7 @@ const isEmpty = (d: Data) => !d.days.length && !d.exercises.length && !d.meals.l
 const read = (r: Remote): Data => {
   let d: unknown
   try { d = JSON.parse(r.text) } catch { /* reported below */ }
-  if (!valid(d)) throw new Error(`${FILE} in the repo isn't a gym log Overload can read. Nothing was changed.`)
+  if (!valid(d) || d.range) throw new Error(`${FILE} in the repo isn't a gym log Overload can read. Nothing was changed.`)
   return d
 }
 

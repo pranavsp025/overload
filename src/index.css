@@ -18,7 +18,7 @@ h2 { font-size: 18px; } h3 { font-size: 16px; }
 .muted { color: var(--muted); font-size: 14px; }
 em { font-style: normal; color: var(--muted); font-size: 13px; }
 
-main { max-width: 620px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+main { max-width: 690px; margin: 0 auto; padding: 14px 10px calc(32px + env(safe-area-inset-bottom)) 56px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .center { min-height: 100dvh; place-content: center; text-align: center; }
 section { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .row { display: flex; align-items: center; gap: 8px; }
@@ -32,11 +32,19 @@ section { background: var(--panel); border: 1px solid var(--line); border-radius
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--ink); }
 .icon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; color: var(--muted); flex: none; }
 
-/* bottom bar on phones, top bar on wider screens */
-.tabs { position: fixed; inset: auto 0 0; z-index: 5; display: flex; background: var(--panel); border-top: 1px solid var(--line); padding: 6px 12px calc(6px + env(safe-area-inset-bottom)); }
-.tabs button { flex: 1; min-height: 52px; display: grid; place-items: center; align-content: center; gap: 3px; font-size: 12px; color: var(--muted); border-radius: 12px; }
-.tabs [aria-current] { color: var(--fg); font-weight: 600; } .tabs [aria-current] svg { color: var(--mark); }
-.brand { display: none; }
+/* side menu: the svg draws its background so the edge can bulge */
+.tabs { --rail: 46px; position: fixed; inset: 0 auto 0 0; width: calc(var(--rail) + env(safe-area-inset-left)); z-index: 6; display: flex; flex-direction: column; justify-content: center; gap: 6px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.tabs > svg { position: absolute; inset: 0 auto auto 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
+.tabs > svg path { fill: var(--panel); stroke: var(--line); filter: drop-shadow(0 4px 14px rgb(0 0 0 / .22)); }
+.tabs button { position: relative; width: 46px; height: 58px; padding: 0; display: grid; place-items: center; color: var(--muted); touch-action: none; }
+.tabs button svg { width: 22px; height: 22px; transition: transform .16s; } .tabs [data-over] svg { transform: scale(1.25); color: var(--fg); }
+.tabs [aria-current] svg { color: var(--mark); }
+.tabs [aria-current]::before { content: ''; position: absolute; left: 0; width: 3px; height: 24px; border-radius: 0 3px 3px 0; background: var(--mark); }
+.rail-name { position: absolute; top: 0; left: 52px; writing-mode: vertical-rl; font-weight: 600; font-size: 12px; line-height: 20px; letter-spacing: .03em; opacity: 0; pointer-events: none; white-space: nowrap; }
+.bar { position: sticky; top: 0; z-index: 5; margin-left: 46px; min-height: 52px; padding: env(safe-area-inset-top) 10px 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--bg); border-bottom: 1px solid var(--line); }
+.bar .muted { margin-left: auto; text-align: right; line-height: 1.2; }
+.spin { animation: spin .8s linear infinite; } @keyframes spin { to { transform: rotate(1turn); } }
+.version { text-align: center; }
 
 .top { display: grid; gap: 14px; padding: 4px 0; } .top.top-row { display: flex; }
 .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
@@ -90,12 +98,8 @@ dialog::backdrop { background: rgb(0 0 0 / .5); }
 .custom select { width: auto; } .custom .btn { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 
 @media (min-width: 700px) {
-  .tabs { position: sticky; inset: 0 0 auto; border: 0; border-bottom: 1px solid var(--line); padding: 8px max(16px, calc(50% - 294px)); gap: 4px; }
-  .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; } .brand img { width: 26px; }
-  .tabs button { flex: none; display: flex; padding: 0 14px; min-height: 44px; font-size: 14px; gap: 8px; }
   .month em { height: auto; font-size: 11px; line-height: 1.5; color: var(--fg); background: color-mix(in oklab, var(--c) 28%, transparent); text-align: center; overflow: hidden; text-overflow: ellipsis; }
   .month button { min-height: 84px; }
-  main { padding-bottom: 48px; }
   dialog { margin: auto; border-radius: 22px; }
 }
 ::-webkit-search-cancel-button { display: none; }
@@ -112,3 +116,9 @@ dialog::backdrop { background: rgb(0 0 0 / .5); }
 [data-dragging] { box-shadow: 0 12px 32px rgb(0 0 0 / .35); border-color: var(--mark); } [data-dragging] .grip { cursor: grabbing; }
 .pair { display: inline-flex; } .pair button:first-child { border-radius: 12px 0 0 12px; } .pair button:last-child { border-radius: 0 12px 12px 0; border-left: 0; padding: 0 12px; color: var(--muted); } .pair svg { width: 16px; height: 16px; }
 .fields.three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 699px) {
+  section { padding: 14px 12px; }
+  .set { gap: 5px; } .set .icon { width: 28px; } .set .tick { width: 44px; } .set input { padding-left: 9px; padding-right: 4px; } .set label em { right: 7px; }
+  .fields.four { gap: 6px; } .fields.four input, .fields.three input { padding: 10px 8px; } .fields.three .field em { right: 8px; } .fields.four .field > span { font-size: 12px; white-space: nowrap; }
+}
+@media (max-width: 350px) { .set label em { display: none; } .set input { text-align: center; padding: 10px 4px; } }
