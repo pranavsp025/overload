@@ -49,6 +49,7 @@ Each exercise card compares with the last time you did it. If every set at the t
 
 Type `2 eggs, 150g rice, 1 banana` in the Food tab and the calories and macros fill in. It runs in the browser, with no lookup online.
 When a food isn't on the list, **Add food** can search Open Food Facts online (`src/online.ts`). It searches products sold in India first, and adds worldwide results when fewer than 5 are found. Each result shows values per 100 g and per serving, if the label gives one. Picking one fills in the numbers, which you can check before saving. The food is then saved to your own foods, so it works offline afterwards. Only the search words are sent.
+The scan button next to the food box reads a packet's barcode with the camera (`src/Barcode.tsx`). It uses the browser's own barcode reader when there is one; on iPhone it loads `@zxing/library`, which is cached for offline use. The barcode is checked against your own foods first, then looked up on Open Food Facts. Only the barcode number is sent. If the packet isn't found, you type its nutrition table once. Either way the food is saved with its barcode (`code` in `foods`), so scanning it again works offline.
 The built-in foods are the table in `src/foods.ts`. Values are approximate, per 100 g, and for cooked food unless the name says raw or dry.
 
 ## Data file

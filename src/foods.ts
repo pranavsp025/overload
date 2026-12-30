@@ -2,7 +2,8 @@
 
 export interface Macros { calories: number; protein: number; carbs: number; fat: number }
 /** A food the user added. Values are for 100 g, or for one piece/serving when per is 'piece'. */
-export interface CustomFood extends Macros { name: string; per: '100g' | 'piece' }
+/** A food you added. code is the packet's barcode, when it came from a scan. */
+export interface CustomFood extends Macros { name: string; per: '100g' | 'piece'; code?: string }
 interface Food extends Macros { name: string; keys: string[][]; piece: number; label: string; cup: number; custom?: CustomFood }
 export interface Item { text: string; query: string; food?: string; amount: string; macros?: Macros; close: boolean; custom?: CustomFood; problem?: string }
 

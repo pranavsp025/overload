@@ -1,4 +1,5 @@
-import { Bookmark, BookmarkCheck, GlassWater, Minus, Plus, Search, TriangleAlert, X } from 'lucide-react'
+import { Bookmark, BookmarkCheck, GlassWater, Minus, Plus, ScanBarcode, Search, TriangleAlert, X } from 'lucide-react'
+import Barcode from './Barcode'
 import { useEffect, useRef, useState } from 'react'
 import { lookup, sameName, total, type CustomFood, type Item, type Macros } from './foods'
 import { ensureBody, ensureDay, estimate, exercisesOn, getDay, key, nextId, weekOf, type Data, type Meal } from './gym'
@@ -48,13 +49,16 @@ export default function Food({ data, date, setDate, update }: { data: Data; date
     fn(d)
     ensureDay(d, date).calories_in = Math.round(d.meals.filter((m) => m.date === date).reduce((a, m) => a + m.calories, 0))
   })
-  /** Log one serving. The same food already logged today gets one more serving instead of a second row. */
-  const add = (food: Macros & { name: string }) => change((d) => {
+  /** Log n servings (1 by default). The same food already logged today gets more servings instead of a second row. */
+  const add = (food: Macros & { name: string }, n = 1) => change((d) => {
     const name = food.name.trim() || 'Meal'
     const same = d.meals.find((m) => m.date === date && sameName(m.name, name) && sameFood(per(m), food))
-    if (same) return scale(same, (same.servings ?? 1) + 1)
-    d.meals.push({ id: nextId(d.meals), date, name, calories: r2(food.calories), protein: r2(food.protein), carbs: r2(food.carbs), fat: r2(food.fat), servings: 1 })
+    if (same) return scale(same, (same.servings ?? 1) + n)
+    const m: Meal = { id: nextId(d.meals), date, name, calories: r2(food.calories), protein: r2(food.protein), carbs: r2(food.carbs), fat: r2(food.fat), servings: 1 }
+    if (n !== 1) scale(m, n)
+    d.meals.push(m)
   })
+  const [scanning, setScanning] = useState(false)
   const resize = (id: number, n: number) => { if (n > 0) change((d) => { const m = d.meals.find((o) => o.id === id); if (m) scale(m, n) }) }
   const open = meals.find((m) => m.id === amount)
   const water = (n: number) => update((d) => { const b = ensureBody(d, date); b.water_ml = Math.max(0, b.water_ml + n) })
@@ -118,8 +122,13 @@ export default function Food({ data, date, setDate, update }: { data: Data; date
         )}
         <form onSubmit={(e) => { e.preventDefault(); if (!known && !form.calories) return; add({ name: text, ...form }); clear() }}>
           <div className="stack">
-            <input aria-label="What did you eat" placeholder="2 eggs, 150g rice, 1 banana" autoComplete="off" value={text}
-              onChange={(e) => { setText(e.target.value); setTeach(null); if (!e.target.value) setTyped(null) }} />
+            <div className="row eat">
+              <input aria-label="What did you eat" placeholder="2 eggs, 150g rice, 1 banana" autoComplete="off" value={text}
+                onChange={(e) => { setText(e.target.value); setTeach(null); if (!e.target.value) setTyped(null) }} />
+              <button type="button" className="icon boxed" aria-label="Scan a barcode" aria-expanded={scanning} onClick={() => setScanning(!scanning)}><ScanBarcode /></button>
+            </div>
+            {scanning && <Barcode foods={data.foods ?? []} onClose={() => setScanning(false)} onAdd={add}
+              onSave={(f) => update((d) => { d.foods = [...(d.foods ?? []).filter((o) => !sameName(o.name, f.name) && o.code !== f.code), f] })} />}
             {!text && <p className="muted">Type foods with amounts and the numbers fill in. You can also enter them yourself.</p>}
           </div>
           {items.length > 0 && (
