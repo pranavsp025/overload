@@ -5,7 +5,8 @@ export interface GymSet { reps: number; weight: number; done: boolean }
 export interface GymDay { date: string; focus: string[]; calories_burned: number; calories_in: number; duration_min: number; steps: number; note: string }
 export interface Exercise { id: number; date: string; name: string; muscle: string; sets: GymSet[]; order: number; note: string; x: number; y: number }
 // Not in DayOS yet
-export interface Meal { id: number; date: string; name: string; calories: number; protein: number; carbs: number; fat: number }
+/** calories, protein, carbs and fat are totals for the amount eaten. servings is the multiplier; missing means 1. */
+export interface Meal { id: number; date: string; name: string; calories: number; protein: number; carbs: number; fat: number; servings?: number }
 export interface SavedMeal { id: number; name: string; calories: number; protein: number; carbs: number; fat: number }
 export interface Body { date: string; weight_kg: number; water_ml: number }
 /** For working out daily calories. 0 or '' means not filled in. */

@@ -6,6 +6,13 @@ import type { Update } from './store'
 import { Field, Num, WeekStrip } from './ui'
 
 const KEYS = ['calories', 'protein', 'carbs', 'fat'] as const
+const r2 = (n: number) => Math.round(n * 100) / 100
+const r1 = (n: number) => +n.toFixed(1)
+const times = (n: number) => `×${+n.toFixed(2)}`
+/** One serving of a logged meal. */
+const per = (m: Meal): Macros => { const n = m.servings ?? 1; return { calories: m.calories / n, protein: m.protein / n, carbs: m.carbs / n, fat: m.fat / n } }
+const sameFood = (a: Macros, b: Macros) => Math.abs(a.calories - b.calories) < 1 && KEYS.every((k) => Math.abs(a[k] - b[k]) < 0.5)
+const scale = (m: Meal, n: number) => { const p = per(m); m.servings = n; for (const k of KEYS) m[k] = r2(p[k] * n) }
 const ZERO: Macros = { calories: 0, protein: 0, carbs: 0, fat: 0 }
 
 export default function Food({ data, date, setDate, update }: { data: Data; date: string; setDate: (k: string) => void; update: Update }) {
@@ -22,6 +29,7 @@ export default function Food({ data, date, setDate, update }: { data: Data; date
   const guess = estimate(day, exercisesOn(data, date), weight_kg), burned = day.calories_burned || guess
   const left = goal - day.calories_in
   const saved = data.savedMeals ?? [], isSaved = (n: string) => saved.some((s) => sameName(s.name, n))
+  const [amount, setAmount] = useState(0) // the meal whose amount is open
   const recent = [...new Map(data.meals.map((m) => [m.name.toLowerCase(), m])).values()].filter((m) => !isSaved(m.name)).sort((a, b) => b.id - a.id).slice(0, 8)
   const [naming, setNaming] = useState<{ meal: Meal; name: string } | null>(null)
   // average over the days of this week that have meals logged
@@ -30,7 +38,7 @@ export default function Food({ data, date, setDate, update }: { data: Data; date
   const keep = () => {
     if (!naming?.name.trim()) return
     const { meal: m, name } = naming
-    update((d) => { d.savedMeals = [...(d.savedMeals ?? []).filter((s) => !sameName(s.name, name)), { id: nextId(d.savedMeals ?? []), name: name.trim(), calories: m.calories, protein: m.protein, carbs: m.carbs, fat: m.fat }] })
+    update((d) => { d.savedMeals = [...(d.savedMeals ?? []).filter((s) => !sameName(s.name, name)), { id: nextId(d.savedMeals ?? []), name: name.trim(), calories: r2(m.calories), protein: r2(m.protein), carbs: r2(m.carbs), fat: r2(m.fat) }] })
     setNaming(null)
   }
 
@@ -39,7 +47,15 @@ export default function Food({ data, date, setDate, update }: { data: Data; date
     fn(d)
     ensureDay(d, date).calories_in = Math.round(d.meals.filter((m) => m.date === date).reduce((a, m) => a + m.calories, 0))
   })
-  const add = ({ name, calories, protein, carbs, fat }: Omit<Meal, 'id' | 'date'>) => change((d) => { d.meals.push({ id: nextId(d.meals), date, name: name.trim() || 'Meal', calories, protein, carbs, fat }) })
+  /** Log one serving. The same food already logged today gets one more serving instead of a second row. */
+  const add = (food: Macros & { name: string }) => change((d) => {
+    const name = food.name.trim() || 'Meal'
+    const same = d.meals.find((m) => m.date === date && sameName(m.name, name) && sameFood(per(m), food))
+    if (same) return scale(same, (same.servings ?? 1) + 1)
+    d.meals.push({ id: nextId(d.meals), date, name, calories: r2(food.calories), protein: r2(food.protein), carbs: r2(food.carbs), fat: r2(food.fat), servings: 1 })
+  })
+  const resize = (id: number, n: number) => { if (n > 0) change((d) => { const m = d.meals.find((o) => o.id === id); if (m) scale(m, n) }) }
+  const open = meals.find((m) => m.id === amount)
   const water = (n: number) => update((d) => { const b = ensureBody(d, date); b.water_ml = Math.max(0, b.water_ml + n) })
   const weigh = (n: number) => update((d) => {
     ensureBody(d, date).weight_kg = n
@@ -68,18 +84,33 @@ export default function Food({ data, date, setDate, update }: { data: Data; date
         {meals.length > 0 && (
           <ul className="list">
             {meals.map((m) => (
-              <li key={m.id}><div><b>{m.name}</b><p className="muted">P {m.protein} · C {m.carbs} · F {m.fat}</p></div>
-                <span className="row"><b>{m.calories}</b>{isSaved(m.name)
+              <li key={m.id}><div><b>{m.name}</b><p className="muted">P {r1(m.protein)} · C {r1(m.carbs)} · F {r1(m.fat)}</p></div>
+                <span className="row meal-actions"><button className={`qty${(m.servings ?? 1) !== 1 ? ' on' : ''}`} aria-label={`Amount of ${m.name}: ${times(m.servings ?? 1)}`} aria-expanded={amount === m.id} onClick={() => setAmount(amount === m.id ? 0 : m.id)}>{times(m.servings ?? 1)}</button><b>{Math.round(m.calories)}</b>{isSaved(m.name)
                   ? <span className="icon" role="img" aria-label={`${m.name} is a saved meal`}><BookmarkCheck /></span>
-                  : <button className="icon" aria-label={`Save ${m.name} as a meal`} onClick={() => setNaming({ meal: m, name: m.name })}><Bookmark /></button>}<button className="icon" aria-label={`Delete ${m.name}`} onClick={() => change((d) => { d.meals = d.meals.filter((o) => o.id !== m.id) })}><X /></button></span></li>
+                  : <button className="icon" aria-label={`Save ${m.name} as a meal`} onClick={() => setNaming({ meal: m, name: (m.servings ?? 1) !== 1 ? `${m.name} ${times(m.servings!)}` : m.name })}><Bookmark /></button>}<button className="icon" aria-label={`Delete ${m.name}`} onClick={() => change((d) => { d.meals = d.meals.filter((o) => o.id !== m.id) })}><X /></button></span></li>
             ))}
           </ul>
+        )}
+        {open && (
+          <div className="teach" role="group" aria-label={`Amount of ${open.name}`}>
+            <h3>How much {open.name}?</h3>
+            <div className="row stepper">
+              <button className="icon boxed" aria-label="Less" disabled={(open.servings ?? 1) <= 0.5} onClick={() => resize(open.id, Math.max(0.5, (open.servings ?? 1) - 0.5))}><Minus /></button>
+              <Num label="Servings" value={open.servings ?? 1} onChange={(n) => resize(open.id, n)} />
+              <button className="icon boxed" aria-label="More" onClick={() => resize(open.id, (open.servings ?? 1) + 0.5)}><Plus /></button>
+            </div>
+            <div className="chips" role="group" aria-label="Quick amounts">
+              {[0.5, 1, 1.5, 2, 3].map((v) => <button key={v} aria-pressed={(open.servings ?? 1) === v} onClick={() => resize(open.id, v)}>{times(v)}</button>)}
+            </div>
+            <p className="muted">{Math.round(open.calories)} kcal · P {r1(open.protein)} · C {r1(open.carbs)} · F {r1(open.fat)}</p>
+            <button className="btn small primary" onClick={() => setAmount(0)}>Done</button>
+          </div>
         )}
         {naming && (
           <div className="teach" role="group" aria-label="Save as a meal">
             <h3>Save as a meal</h3>
             <input aria-label="Meal name" value={naming.name} onChange={(e) => setNaming({ ...naming, name: e.target.value })} onKeyDown={(e) => { if (e.key === 'Enter') keep() }} />
-            <p className="muted">{naming.meal.calories} kcal · P {naming.meal.protein} · C {naming.meal.carbs} · F {naming.meal.fat}</p>
+            <p className="muted">{Math.round(naming.meal.calories)} kcal · P {r1(naming.meal.protein)} · C {r1(naming.meal.carbs)} · F {r1(naming.meal.fat)}</p>
             <div className="row"><button className="btn small primary" disabled={!naming.name.trim()} onClick={keep}>Save</button><button className="btn small" onClick={() => setNaming(null)}>Cancel</button></div>
           </div>
         )}
@@ -120,7 +151,7 @@ export default function Food({ data, date, setDate, update }: { data: Data; date
         {saved.length > 0 && <><p className="muted">Saved meals</p><div className="chips">{saved.map((s) => (
           <span key={s.id} className="pair"><button onClick={() => add(s)}>{s.name} <span className="muted">{s.calories}</span></button><button aria-label={`Remove saved meal ${s.name}`} onClick={() => { if (confirm(`Remove “${s.name}” from saved meals? Meals already logged stay.`)) update((d) => { d.savedMeals = d.savedMeals?.filter((o) => o.id !== s.id) }) }}><X /></button></span>
         ))}</div></>}
-        {recent.length > 0 && <><p className="muted">Add again</p><div className="chips">{recent.map((m) => <button key={m.id} onClick={() => add(m)}>{m.name} <span className="muted">{m.calories}</span></button>)}</div></>}
+        {recent.length > 0 && <><p className="muted">Add again</p><div className="chips">{recent.map((m) => <button key={m.id} onClick={() => add({ name: m.name, ...per(m) })}>{m.name} <span className="muted">{Math.round(per(m).calories)}</span></button>)}</div></>}
       </section>
 
       <section>

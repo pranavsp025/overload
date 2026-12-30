@@ -50,7 +50,7 @@ The built-in foods are the table in `src/foods.ts`. Values are approximate, per 
 | --- | --- | --- |
 | `days` | `date, focus[], calories_in, calories_burned, duration_min, steps, note` | same fields as `GymDay` |
 | `exercises` | `id, date, name, muscle, sets[{reps, weight, done}], order, note, x, y` | same fields as `Exercise` |
-| `meals` | `id, date, name, calories, protein, carbs, fat` | no table yet |
+| `meals` | `id, date, name, calories, protein, carbs, fat, servings`. The numbers are totals for the amount eaten; `servings` is the multiplier (missing means 1). Logging the same food again on the same day raises `servings` | no table yet |
 | `body` | `date, weight_kg, water_ml` | no table yet |
 | `foods` | your own foods: `name, per` (`100g` or `piece`)`, calories, protein, carbs, fat`. Missing until you add one | no table yet |
 | `hidden` | added exercises taken off the pick list, as `muscle/name`. Missing until you remove one | not needed |
