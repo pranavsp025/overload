@@ -24,22 +24,22 @@ export function Field({ label, unit, children }: { label: string; unit?: string;
 }
 
 export function WeekStrip({ date, onPick, mark, describe }: { date: string; onPick: (k: string) => void; mark: (k: string) => ReactNode; describe: (k: string) => string }) {
-  const today = key(new Date())
+  const today = key(new Date()), days = weekOf(date)
+  const away = !days.includes(today) // looking at another week
   return (
     <header className="top">
       <div className="top-row">
         <div>
           <h1>{dayName(date)}</h1>
-          <p className="muted">{fmt(date, { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+          <p className="muted date">{fmt(date, { day: 'numeric', month: away ? 'short' : 'long', year: 'numeric' })}{away && <button className="link" onClick={() => onPick(today)}>Go to today</button>}</p>
         </div>
-        <div className="row">
-          {date !== today && <button className="btn small" onClick={() => onPick(today)}>Today</button>}
+        <div className="row arrows">
           <button className="icon" aria-label="Previous week" onClick={() => onPick(addDays(date, -7))}><ChevronLeft /></button>
           <button className="icon" aria-label="Next week" onClick={() => onPick(addDays(date, 7))}><ChevronRight /></button>
         </div>
       </div>
       <div className="week">
-        {weekOf(date).map((k) => (
+        {days.map((k) => (
           <button key={k} className={k === today ? 'is-today' : ''} aria-current={k === date ? 'date' : undefined}
             aria-label={`${fmt(k, { weekday: 'long', day: 'numeric', month: 'long' })}, ${describe(k)}`} onClick={() => onPick(k)}>
             <small>{fmt(k, { weekday: 'short' })}</small>

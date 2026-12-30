@@ -33,7 +33,7 @@ Every push to `main` runs `.github/workflows/deploy.yml`, which builds the app a
 
 ## New versions
 
-An installed app checks for a new version each time it's opened, and loads it by itself if you haven't touched anything yet. The refresh button at the top does it at any time. Settings shows the version in use.
+An installed app checks for a new version each time it's opened, and loads it by itself if you haven't touched anything yet. If you're in the middle of something, an Update button appears above the menu instead. Settings shows the version in use and has Check for updates.
 
 ## Food calculator
 

@@ -5,8 +5,8 @@ import { LOCAL, useData } from './store'
 import { useSync } from './sync'
 import Food from './Food'
 import Month from './Month'
-import Rail from './Rail'
 import Settings from './Settings'
+import TabBar from './TabBar'
 import { useUpdate } from './useUpdate'
 import Workout from './Workout'
 
@@ -33,14 +33,13 @@ export default function App() {
   )
   return (
     <>
-      <Rail items={TABS} current={tab} onPick={go} />
-      <div className="bar">
-        <strong>Overload</strong>
-        <span className="muted" role="status">{fresh.note}</span>
-        {fresh.ready
-          ? <button className="btn small primary" disabled={fresh.busy} onClick={fresh.refresh}><RefreshCw className={fresh.busy ? 'spin' : ''} />Update</button>
-          : <button className="icon" aria-label="Refresh and get the latest version" disabled={fresh.busy} onClick={fresh.refresh}><RefreshCw className={fresh.busy ? 'spin' : ''} /></button>}
-      </div>
+      <TabBar items={TABS} current={tab} onPick={go} />
+      {(fresh.ready || (fresh.note && tab !== 'settings')) && (
+        <div className="float" role="status">
+          {fresh.note && <span>{fresh.note}</span>}
+          {fresh.ready && <button className="btn small primary" disabled={fresh.busy} onClick={fresh.refresh}><RefreshCw className={fresh.busy ? 'spin' : ''} />Update to the new version</button>}
+        </div>
+      )}
       <main>
         {status === 'offline' && <div className="notice" role="status">{LOCAL ? "Couldn't save in this browser. Its storage may be full or blocked. Export your data from Settings before closing." : "Can't reach the data file. Your changes are kept on this device and will save when it's back."}</div>}
         {status === 'conflict' && (
@@ -59,7 +58,7 @@ export default function App() {
         {tab === 'workout' && <Workout key={date} data={data} date={date} setDate={setDate} update={update} />}
         {tab === 'month' && <Month data={data} date={date} onPick={(k) => { setDate(k); go('workout') }} />}
         {tab === 'food' && <Food key={date} data={data} date={date} setDate={setDate} update={update} />}
-        {tab === 'settings' && <Settings data={data} update={update} sync={sync} />}
+        {tab === 'settings' && <Settings data={data} update={update} sync={sync} fresh={fresh} />}
       </main>
     </>
   )
