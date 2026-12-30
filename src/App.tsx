@@ -2,6 +2,7 @@ import { CalendarDays, Dumbbell, Utensils } from 'lucide-react'
 import { useState } from 'react'
 import { key } from './gym'
 import { LOCAL, useData } from './store'
+import { useSync } from './sync'
 import Food from './Food'
 import Month from './Month'
 import Workout from './Workout'
@@ -14,7 +15,8 @@ const TABS = [
 type Tab = (typeof TABS)[number]['id']
 
 export default function App() {
-  const { data, status, error, update, resolve, refresh } = useData()
+  const { core, data, status, error, update, resolve, refresh } = useData()
+  const sync = useSync(core, data)
   const [tab, setTab] = useState<Tab>(() => TABS.find((t) => t.id === location.hash.slice(1))?.id ?? 'workout')
   const [date, setDate] = useState(() => key(new Date()))
   const go = (t: Tab) => { setTab(t); history.replaceState(null, '', '#' + t); window.scrollTo(0, 0) }
@@ -40,8 +42,15 @@ export default function App() {
             <div className="row"><button className="btn small" onClick={() => resolve('mine')}>Keep what's here</button><button className="btn small" onClick={() => resolve('file')}>Use the other version</button></div>
           </div>
         )}
+        {sync.state === 'conflict' && status !== 'conflict' && (
+          <div className="notice" role="alert">
+            <p>Your log was changed on another device, and there are changes here that hadn't synced. Pick the one to keep.</p>
+            <div className="row"><button className="btn small" onClick={() => sync.resolve('mine')}>Keep what's here</button><button className="btn small" onClick={() => sync.resolve('file')}>Use the other version</button></div>
+          </div>
+        )}
+        {sync.state === 'error' && tab !== 'month' && <div className="notice" role="alert"><p>Sync stopped. {sync.error} Your changes are still saved here.</p></div>}
         {tab === 'workout' && <Workout key={date} data={data} date={date} setDate={setDate} update={update} />}
-        {tab === 'month' && <Month data={data} update={update} date={date} onPick={(k) => { setDate(k); go('workout') }} />}
+        {tab === 'month' && <Month sync={sync} data={data} update={update} date={date} onPick={(k) => { setDate(k); go('workout') }} />}
         {tab === 'food' && <Food key={date} data={data} date={date} setDate={setDate} update={update} />}
       </main>
     </>

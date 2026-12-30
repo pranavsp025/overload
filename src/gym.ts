@@ -78,3 +78,10 @@ export const estimate = (day: GymDay, list: Exercise[], kg: number) => {
   const total = day.duration_min ? day.duration_min * (min ? metMin / min : 5) : metMin
   return Math.round((total * kg) / 60 + day.steps * 0.0005 * kg)
 }
+
+/** Is this a log we can open? Checked before importing or syncing one in. */
+const isList = (v: unknown, ok: (x: any) => boolean) => Array.isArray(v) && v.every((x) => x && typeof x.date === 'string' && ok(x))
+export const valid = (d: any): d is Data =>
+  d && typeof d.settings?.calorie_goal === 'number' &&
+  isList(d.days, (x) => Array.isArray(x.focus)) && isList(d.exercises, (x) => typeof x.name === 'string' && Array.isArray(x.sets)) &&
+  isList(d.meals, (x) => typeof x.name === 'string' && typeof x.calories === 'number') && isList(d.body, () => true)

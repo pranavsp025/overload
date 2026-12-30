@@ -4,6 +4,14 @@ import type { Data } from './gym'
 
 export type Status = 'loading' | 'saved' | 'saving' | 'offline' | 'conflict' | 'error'
 export type Update = (fn: (d: Data) => void) => void
+/** What sync needs from the store. */
+export interface Core {
+  cur: { current: Data }
+  dirty: { current: boolean }
+  flush: () => Promise<void>
+  /** Replace the log with one from elsewhere. Returns the new rev, or null if there are unsaved edits (unless forced). */
+  adopt: (d: Data, force?: boolean) => Promise<number | null>
+}
 const PENDING = 'overload.pending' // edits that haven't reached the file yet
 
 /** The built site has no server to write the file, so it keeps the log in this browser. `npm run dev` uses the file. */
@@ -96,6 +104,18 @@ export function useData() {
     }
   }, [flush])
 
+  const adopt = useCallback(async (d: Data, force = false) => {
+    if (!cur.current || (dirty.current && !force)) return null
+    dirty.current = false
+    const next = { ...d, rev: cur.current.rev }
+    const rev = await save(next)
+    if (rev === null) return null
+    show({ ...next, rev })
+    setStatus('saved')
+    return rev
+  }, [])
+  const [core] = useState(() => ({ cur, dirty, flush, adopt }) as Core)
+
   const resolve = async (keep: 'mine' | 'file') => {
     try {
       const file = await load()
@@ -114,5 +134,5 @@ export function useData() {
     return () => { document.removeEventListener('visibilitychange', onVisible); window.removeEventListener('online', refresh); clearInterval(retry) }
   }, [refresh, flush])
 
-  return { data, status, error, update, resolve, refresh }
+  return { core, data, status, error, update, resolve, refresh }
 }

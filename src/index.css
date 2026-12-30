@@ -104,3 +104,4 @@ dialog::backdrop { background: rgb(0 0 0 / .5); }
 .teach { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--mark); border-radius: 14px; }
 .teach input { background: var(--panel); }
 .list li > .row, .list li > b { flex: none; }
+.notice .row { flex-wrap: wrap; }
